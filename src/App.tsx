@@ -1,67 +1,72 @@
 import { useEffect, useState } from 'react'
 import { Toaster } from 'sonner'
-import Activation from './components/Activation'
-import CarePlan from './components/CarePlan'
-import { FirstRun } from './components/FirstRun'
-import Layout from './components/Layout'
-import Onboarding from './components/Onboarding'
-import Settings from './components/Settings'
-import { Cabinet } from './pages/Cabinet'
-import School from './pages/School'
-import Shelf from './pages/Shelf'
-import { StateProvider, useAppState } from './state'
-import type { Page } from './types'
+import { ExamView } from './components/learning/ExamView'
+import { LearningSettings } from './components/learning/LearningSettings'
+import { MaterialView } from './components/learning/MaterialView'
+import { TrainerView } from './components/learning/TrainerView'
+import { getMaterial, trainers } from './learning/content'
+import { LearningLayout } from './learning/LearningLayout'
+import { LearningProvider, useLearning } from './learning/state'
+import type { LearningPage } from './learning/types'
+import { LearningCheats } from './pages/LearningCheats'
+import { LearningLibrary } from './pages/LearningLibrary'
+import { LearningPractice } from './pages/LearningPractice'
+import { LearningRoute } from './pages/LearningRoute'
 
-const pages: Page[] = ['consult', 'shelf', 'school']
+const pages: LearningPage[] = ['route', 'library', 'practice', 'cheats']
 
-function currentPage(): Page {
-  const value = window.location.hash.replace('#/', '') as Page
-  return pages.includes(value) ? value : 'consult'
+function currentPage(): LearningPage {
+  const value = window.location.hash.replace('#/', '') as LearningPage
+  return pages.includes(value) ? value : 'route'
 }
 
 function Application() {
-  const { state } = useAppState()
-  const [page, setPage] = useState<Page>('consult')
+  const { state } = useLearning()
+  const [page, setPage] = useState<LearningPage>('route')
+  const [materialId, setMaterialId] = useState<string>()
+  const [trainerId, setTrainerId] = useState<string>()
+  const [examOpen, setExamOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [planRequest, setPlanRequest] = useState<{ id?: string; alias?: string; key: number } | null>(null)
+  const material = getMaterial(materialId)
+  const trainer = trainers.find(item => item.id === trainerId)
 
   useEffect(() => {
-    window.history.replaceState(null, '', '#/consult')
+    window.history.replaceState(null, '', '#/route')
     const handler = () => setPage(currentPage())
     window.addEventListener('hashchange', handler)
     return () => window.removeEventListener('hashchange', handler)
   }, [])
 
-  useEffect(() => {
-    if (state.activated) window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [state.activated])
-
-  function navigate(next: Page) {
+  function navigate(next: LearningPage) {
     window.location.hash = `/${next}`
     setPage(next)
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
 
-  function openPlan(id?: string, alias?: string) {
-    setPlanRequest({ id, alias, key: Date.now() })
+  function openCheat(id: string) {
+    setMaterialId(undefined)
+    navigate('cheats')
+    window.setTimeout(() => {
+      const element = document.getElementById(id) as HTMLDetailsElement | null
+      if (element) { element.open = true; element.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+    }, 100)
   }
 
-  if (!state.activated) return <Activation />
-  if (!state.setupComplete) return <FirstRun />
-
   return <>
-    <Layout page={page} onPage={navigate} onSettings={() => setSettingsOpen(true)}>
-      {page === 'consult' && <Cabinet onOpenPlan={openPlan} />}
-      {page === 'shelf' && <Shelf />}
-      {page === 'school' && <School />}
-    </Layout>
-    <Onboarding />
-    <Settings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-    {planRequest && <CarePlan key={planRequest.key} open planId={planRequest.id} initialAlias={planRequest.alias} onClose={() => setPlanRequest(null)} />}
+    <LearningLayout page={page} onPage={navigate} onSettings={() => setSettingsOpen(true)}>
+      {page === 'route' && <LearningRoute onMaterial={setMaterialId} onExam={() => setExamOpen(true)} onLibrary={() => navigate('library')} />}
+      {page === 'library' && <LearningLibrary onMaterial={setMaterialId} />}
+      {page === 'practice' && <LearningPractice onTrainer={setTrainerId} />}
+      {page === 'cheats' && <LearningCheats onMaterial={setMaterialId} />}
+    </LearningLayout>
+    {material && <MaterialView key={material.id} material={material} onClose={() => setMaterialId(undefined)} onTrainer={id => { setMaterialId(undefined); navigate('practice'); setTrainerId(id) }} onCheat={openCheat} />}
+    {trainer && <TrainerView key={trainer.id} trainer={trainer} onClose={() => setTrainerId(undefined)} />}
+    <ExamView open={examOpen} onClose={() => setExamOpen(false)} />
+    <LearningSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     <Toaster position="top-center" theme={state.theme} toastOptions={{ className: 'app-toast' }} />
   </>
 }
 
 export default function App() {
-  return <StateProvider><Application /></StateProvider>
+  return <LearningProvider><Application /></LearningProvider>
 }

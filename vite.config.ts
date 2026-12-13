@@ -13,9 +13,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icons/favicon.png', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Код доверия — кабинет косметолога',
+        name: 'Код доверия — библиотека консультационного мастерства',
         short_name: 'Код доверия',
-        description: 'Обучение, консультация и понятная схема домашнего ухода без давления.',
+        description: 'Самостоятельная система обучения косметологов: модели коммуникации, домашний уход и этичные рекомендации без давления.',
         lang: 'ru',
         start_url: './',
         scope: './',

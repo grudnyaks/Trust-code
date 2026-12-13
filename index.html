@@ -7,14 +7,14 @@
     <meta name="color-scheme" content="dark light" />
     <script>
       try {
-        const saved = JSON.parse(localStorage.getItem('trust-code-state-v1') || '{}')
+        const saved = JSON.parse(localStorage.getItem('trust-code-learning-v2') || '{}')
         const theme = saved.theme === 'light' ? 'light' : 'dark'
         document.documentElement.dataset.theme = theme
         document.documentElement.style.colorScheme = theme
-        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f2ede4' : '#171410'
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f4f4f8' : '#171410'
       } catch { /* Первая загрузка использует тёмную тему. */ }
     </script>
-    <meta name="description" content="Код доверия — обучение и рабочий кабинет косметолога: консультация без давления и понятная схема домашнего ухода." />
+    <meta name="description" content="Код доверия — самостоятельная библиотека и тренажёр консультационного мастерства: домашний уход, модели коммуникации и этичные рекомендации без давления." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Код доверия" />
