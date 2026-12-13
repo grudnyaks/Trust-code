@@ -1,0 +1,12 @@
+{
+  "appId": "ru.trustcode.app",
+  "appName": "Код доверия",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "ios": {
+    "contentInset": "always"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
