@@ -11,7 +11,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/favicon.png', 'icons/apple-touch-icon.png'],
+      includeAssets: ['icons/favicon.png', 'icons/apple-touch-icon.png', 'icons/emblem.png'],
       manifest: {
         name: 'Код доверия — библиотека консультационного мастерства',
         short_name: 'Код доверия',
@@ -30,7 +30,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['assets/**/*', 'icons/*'],
+        globPatterns: ['assets/**/*', 'icons/*', 'splash/*'],
         globIgnores: ['**/index.html'],
         navigateFallback: null,
         skipWaiting: true,
@@ -49,6 +49,14 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        generator: path.resolve(__dirname, 'generator.html'),
+      },
+    },
+  },
   server: { port: 3000 },
   resolve: { alias: { '@': path.resolve(__dirname, './src') } },
 })

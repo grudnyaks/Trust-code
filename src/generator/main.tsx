@@ -1,0 +1,17 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import '@fontsource/golos-text/latin-400.css'
+import '@fontsource/golos-text/latin-500.css'
+import '@fontsource/golos-text/latin-600.css'
+import '@fontsource/golos-text/cyrillic-400.css'
+import '@fontsource/golos-text/cyrillic-500.css'
+import '@fontsource/golos-text/cyrillic-600.css'
+import '@fontsource/cormorant-garamond/latin-400.css'
+import '@fontsource/cormorant-garamond/latin-500.css'
+import '@fontsource/cormorant-garamond/cyrillic-400.css'
+import '@fontsource/cormorant-garamond/cyrillic-500.css'
+import '../index.css'
+import './generator.css'
+import { GeneratorApp } from './GeneratorApp'
+
+createRoot(document.getElementById('root')!).render(<StrictMode><GeneratorApp /></StrictMode>)

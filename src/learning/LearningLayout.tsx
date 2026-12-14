@@ -1,5 +1,6 @@
-import { BookOpenText, Map, MessagesSquare, NotebookTabs, Settings, ShieldCheck } from 'lucide-react'
+import { BookOpenText, Map, MessagesSquare, NotebookTabs, Settings } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { BrandMark } from '../components/brand/BrandMark'
 import type { LearningPage } from './types'
 
 const navigation = [
@@ -18,7 +19,7 @@ interface LearningLayoutProps {
 
 export function LearningBrand({ compact = false }: { compact?: boolean }) {
   return <div className={`brand ${compact ? 'brand-compact' : ''}`}>
-    <span className="brand-seal" aria-hidden="true"><ShieldCheck size={compact ? 20 : 25} strokeWidth={1.35} /></span>
+    <span className="brand-seal" aria-hidden="true"><BrandMark size={compact ? 30 : 36} /></span>
     <span><strong>Код доверия</strong>{!compact && <small>Библиотека консультационного мастерства</small>}</span>
   </div>
 }

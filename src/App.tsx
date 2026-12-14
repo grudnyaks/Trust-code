@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Toaster } from 'sonner'
+import { ActivationScreen } from './access/ActivationScreen'
+import { LICENSE_STORAGE_KEY, verifyLicenseCode, type LicensePayload } from './access/license'
+import { BrandMark } from './components/brand/BrandMark'
+import { SPLASH_SESSION_KEY, SplashScreen } from './components/brand/SplashScreen'
 import { ExamView } from './components/learning/ExamView'
 import { LearningSettings } from './components/learning/LearningSettings'
 import { MaterialView } from './components/learning/MaterialView'
@@ -20,7 +24,12 @@ function currentPage(): LearningPage {
   return pages.includes(value) ? value : 'route'
 }
 
-function Application() {
+interface ApplicationProps {
+  license: LicensePayload
+  onDeactivate: () => void
+}
+
+function Application({ license, onDeactivate }: ApplicationProps) {
   const { state } = useLearning()
   const [page, setPage] = useState<LearningPage>('route')
   const [materialId, setMaterialId] = useState<string>()
@@ -62,11 +71,61 @@ function Application() {
     {material && <MaterialView key={material.id} material={material} onClose={() => setMaterialId(undefined)} onTrainer={id => { setMaterialId(undefined); navigate('practice'); setTrainerId(id) }} onCheat={openCheat} />}
     {trainer && <TrainerView key={trainer.id} trainer={trainer} onClose={() => setTrainerId(undefined)} />}
     <ExamView open={examOpen} onClose={() => setExamOpen(false)} />
-    <LearningSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    <LearningSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} license={license} onDeactivate={onDeactivate} />
     <Toaster position="top-center" theme={state.theme} toastOptions={{ className: 'app-toast' }} />
   </>
 }
 
+type AccessState =
+  | { status: 'checking' }
+  | { status: 'locked' }
+  | { status: 'active'; code: string; payload: LicensePayload }
+
+function storedLicense(): string | null {
+  try { return localStorage.getItem(LICENSE_STORAGE_KEY) }
+  catch { return null }
+}
+
 export default function App() {
-  return <LearningProvider><Application /></LearningProvider>
+  const [access, setAccess] = useState<AccessState>(() => storedLicense() ? { status: 'checking' } : { status: 'locked' })
+  const [showSplash, setShowSplash] = useState(() => {
+    try { return sessionStorage.getItem(SPLASH_SESSION_KEY) !== 'seen' }
+    catch { return true }
+  })
+
+  useEffect(() => {
+    let current = true
+    const code = storedLicense()
+    if (!code) return
+    void verifyLicenseCode(code).then(payload => {
+      if (current) setAccess({ status: 'active', code, payload })
+    }).catch(() => {
+      try { localStorage.removeItem(LICENSE_STORAGE_KEY) } catch { /* Приватный режим может запретить хранилище. */ }
+      if (current) setAccess({ status: 'locked' })
+    })
+    return () => { current = false }
+  }, [])
+
+  const closeSplash = useCallback(() => {
+    try { sessionStorage.setItem(SPLASH_SESSION_KEY, 'seen') } catch { /* Заставка всё равно закроется. */ }
+    setShowSplash(false)
+  }, [])
+
+  function activate(code: string, payload: LicensePayload) {
+    try { localStorage.setItem(LICENSE_STORAGE_KEY, code) }
+    catch { setAccess({ status: 'locked' }); throw new Error('Браузер запретил локальное сохранение ключа. Разрешите данные сайта и повторите.') }
+    setAccess({ status: 'active', code, payload })
+  }
+
+  function deactivate() {
+    try { localStorage.removeItem(LICENSE_STORAGE_KEY) } catch { /* Экран всё равно будет закрыт до перезапуска. */ }
+    setAccess({ status: 'locked' })
+  }
+
+  return <>
+    {access.status === 'checking' && <div className="access-loading"><BrandMark size={64} animated /><span>Проверяем доступ…</span></div>}
+    {access.status === 'locked' && <ActivationScreen onActivate={activate} />}
+    {access.status === 'active' && <LearningProvider><Application license={access.payload} onDeactivate={deactivate} /></LearningProvider>}
+    {showSplash && <SplashScreen onDone={closeSplash} />}
+  </>
 }
