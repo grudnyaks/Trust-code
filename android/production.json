@@ -1,7 +1,7 @@
 {
   "version": "2.1.1",
   "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.1.1.zip",
-  "checksum": "1f7dae6f82a6a4f41a975e813224a218b62649b6dc068f5ebaead861bd8a85da",
+  "checksum": "f0db7d17af8e394d0b9e2fc67d991d3ff1c2ec37cb31b5224758e8bc7e9a6e63",
   "minNativeVersion": "2.0.0",
   "notes": "Два стиля сертификата, подпись тренера и готовое сообщение участнику без QR."
 }
