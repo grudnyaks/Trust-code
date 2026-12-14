@@ -3,6 +3,7 @@ import { BookOpenText, KeyRound, ShieldCheck, Sparkles } from 'lucide-react'
 import { BrandMark } from '../components/brand/BrandMark'
 import { IosInstall } from '../components/brand/IosInstall'
 import { isNativeApp } from '../native'
+import { allMaterials, cheatSheets, trainers } from '../learning/content'
 import { verifyLicenseCode, type LicensePayload } from './license'
 
 interface ActivationScreenProps {
@@ -38,8 +39,8 @@ export function ActivationScreen({ onActivate }: ActivationScreenProps) {
         <p>Библиотека, диалоговые тренажёры и шпаргалки помогают закрепить навык спокойной рекомендации — без давления на клиента.</p>
       </div>
       <div className="access-gate-points">
-        <span><BookOpenText size={18} /> 38 материалов и 38 шпаргалок</span>
-        <span><Sparkles size={18} /> 12 практических ситуаций</span>
+        <span><BookOpenText size={18} /> {allMaterials.length} материалов и {cheatSheets.length} шпаргалок</span>
+        <span><Sparkles size={18} /> {trainers.length} практических ситуаций</span>
         <span><ShieldCheck size={18} /> Прогресс хранится на устройстве</span>
       </div>
     </section>

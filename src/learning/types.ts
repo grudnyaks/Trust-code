@@ -1,6 +1,6 @@
 export type LearningPage = 'route' | 'library' | 'practice' | 'cheats'
-export type ModuleId = 'foundation' | 'models' | 'clients' | 'care' | 'sales'
-export type Skill = 'contact' | 'listening' | 'explanation' | 'choice' | 'price' | 'emotions' | 'followup'
+export type ModuleId = 'foundation' | 'models' | 'clients' | 'care' | 'sales' | 'consultation' | 'support' | 'boundaries'
+export type Skill = 'contact' | 'listening' | 'explanation' | 'choice' | 'price' | 'emotions' | 'followup' | 'ethics'
 export type Level = 'Базовый' | 'Практика' | 'Продвинутый'
 
 export interface LearningModule {

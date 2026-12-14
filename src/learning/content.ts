@@ -1,6 +1,13 @@
 import { examCases, lessons, trainers as legacyTrainers } from '../data'
 import type { Trainer } from '../types'
 import type { CheatSheet, LearningMaterial, LearningModule, MaterialStep, Skill } from './types'
+import {
+  boundaryMaterials,
+  consultationMaterials,
+  expansionExamCases,
+  expansionTrainers,
+  supportMaterials,
+} from './expansion'
 
 export const modules: LearningModule[] = [
   { id: 'foundation', index: '01', title: 'Базовый маршрут', shortTitle: 'Основа', description: 'Шесть последовательных уроков: от запроса до согласованного следующего контакта.' },
@@ -8,6 +15,9 @@ export const modules: LearningModule[] = [
   { id: 'clients', index: '03', title: 'Типы клиентов и ситуации', shortTitle: 'Ситуации', description: 'Не ярлыки личности, а временные состояния и информационные потребности человека.' },
   { id: 'care', index: '04', title: 'Обоснование домашнего ухода', shortTitle: 'Домашний уход', description: 'Как связать наблюдения, текущий уход и посильный план без ложных обещаний.' },
   { id: 'sales', index: '05', title: 'Приёмы продаж в кабинете', shortTitle: 'Продажи', description: 'Этичная рекомендация, спокойный разговор о цене и завершение без давления.' },
+  { id: 'consultation', index: '06', title: 'Практика консультации', shortTitle: 'Консультация', description: 'Как вести разговор целиком: рамки, вопросы, сомнения, простые объяснения, неопределённость и завершение.' },
+  { id: 'support', index: '07', title: 'Сопровождение после рекомендации', shortTitle: 'Сопровождение', description: 'Контакт после старта, дискомфорт, разочарование, изменение обстоятельств и самостоятельность человека.' },
+  { id: 'boundaries', index: '08', title: 'Профессиональные границы', shortTitle: 'Границы', description: 'Без диагнозов и подмены лечения: направление, конфиденциальность, пределы компетенции и ответственность за ошибку.' },
 ]
 
 export const skillLabels: Record<Skill, string> = {
@@ -18,6 +28,7 @@ export const skillLabels: Record<Skill, string> = {
   price: 'Разговор о цене',
   emotions: 'Эмоции и сомнения',
   followup: 'Сопровождение',
+  ethics: 'Этика и границы',
 }
 
 const foundationCopy: Record<string, { task: string; principle: string; dialogue: [string, string][]; anti: string; mistakes: string[]; trainerId?: string }> = {
@@ -785,11 +796,14 @@ export const allMaterials: LearningMaterial[] = [
   ...clientMaterials,
   ...careMaterials,
   ...salesMaterials,
+  ...consultationMaterials,
+  ...supportMaterials,
+  ...boundaryMaterials,
 ]
 
 export const libraryMaterials = allMaterials.filter(material => material.moduleId !== 'foundation')
-export const trainers: Trainer[] = [...legacyTrainers, ...additionalTrainers]
-export const assessmentCases = examCases
+export const trainers: Trainer[] = [...legacyTrainers, ...additionalTrainers, ...expansionTrainers]
+export const assessmentCases = [...examCases, ...expansionExamCases]
 
 export const cheatSheets: CheatSheet[] = allMaterials.map(material => ({
   id: material.cheatId,

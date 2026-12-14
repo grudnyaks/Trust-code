@@ -31,7 +31,7 @@ interface ApplicationProps {
 
 function Application({ license, onDeactivate }: ApplicationProps) {
   const { state } = useLearning()
-  const [page, setPage] = useState<LearningPage>('route')
+  const [page, setPage] = useState<LearningPage>(currentPage)
   const [materialId, setMaterialId] = useState<string>()
   const [trainerId, setTrainerId] = useState<string>()
   const [examOpen, setExamOpen] = useState(false)
@@ -40,7 +40,7 @@ function Application({ license, onDeactivate }: ApplicationProps) {
   const trainer = trainers.find(item => item.id === trainerId)
 
   useEffect(() => {
-    window.history.replaceState(null, '', '#/route')
+    if (window.location.hash !== `#/${currentPage()}`) window.history.replaceState(null, '', '#/route')
     const handler = () => setPage(currentPage())
     window.addEventListener('hashchange', handler)
     return () => window.removeEventListener('hashchange', handler)

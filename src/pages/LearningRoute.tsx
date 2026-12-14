@@ -1,5 +1,5 @@
 import { ArrowRight, Award, CheckCircle2, ChevronRight, LibraryBig, RotateCcw, ShieldCheck } from 'lucide-react'
-import { foundationMaterials, libraryMaterials } from '../learning/content'
+import { assessmentCases, foundationMaterials, libraryMaterials } from '../learning/content'
 import { useLearning } from '../learning/state'
 
 interface LearningRouteProps {
@@ -40,10 +40,10 @@ export function LearningRoute({ onMaterial, onExam, onLibrary }: LearningRoutePr
     </section>
 
     <section className="route-exam">
-      <div><span className="eyebrow">Проверка после маршрута</span><h2>Аттестация</h2><p>Пять практических ситуаций. Порог — 80%. Попытки можно повторять, пояснения открываются после результата.</p>{state.exam.attempts.length > 0 && <small>Лучший результат: {state.exam.best}% · попыток: {state.exam.attempts.length}</small>}</div>
+      <div><span className="eyebrow">Проверка после маршрута</span><h2>Аттестация</h2><p>{assessmentCases.length} практических ситуаций. Порог — 80%. Попытки можно повторять, пояснения открываются после результата.</p>{state.exam.attempts.length > 0 && <small>Лучший результат: {state.exam.best}% · попыток: {state.exam.attempts.length}</small>}</div>
       <div className="exam-status">{state.exam.passed ? <Award size={30} /> : <ShieldCheck size={30} />}<span>{state.exam.passed ? 'Пройдена' : 'Не пройдена'}</span><button className="primary-button" onClick={onExam}>{state.exam.attempts.length ? <RotateCcw size={17} /> : <ShieldCheck size={17} />}{state.exam.attempts.length ? 'Пройти снова' : 'Начать аттестацию'}</button></div>
     </section>
 
-    <section className="route-next"><LibraryBig size={30} strokeWidth={1.2} /><div><span className="eyebrow">Дальше — в своём порядке</span><h2>{libraryMaterials.length} материалов для углубления</h2><p>Модели коммуникации, ситуативные типы клиентов, обоснование домашнего ухода и приёмы этичных продаж. Поиск, фильтры и закладки помогают собрать личный маршрут.</p></div><button className="outline-button" onClick={onLibrary}>Открыть библиотеку <ArrowRight size={17} /></button></section>
+    <section className="route-next"><LibraryBig size={30} strokeWidth={1.2} /><div><span className="eyebrow">Дальше — в своём порядке</span><h2>{libraryMaterials.length} материалов для углубления</h2><p>Коммуникация, домашний уход, практика консультации, сопровождение после рекомендации и профессиональные границы. Поиск, фильтры и закладки помогают собрать личный маршрут.</p></div><button className="outline-button" onClick={onLibrary}>Открыть библиотеку <ArrowRight size={17} /></button></section>
   </div>
 }
