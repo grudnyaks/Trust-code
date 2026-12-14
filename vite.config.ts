@@ -55,6 +55,12 @@ export default defineConfig({
         main: path.resolve(__dirname, 'index.html'),
         generator: path.resolve(__dirname, 'generator.html'),
       },
+      output: {
+        manualChunks: {
+          'pdf-engine': ['pdf-lib'],
+          'pdf-fonts': ['@pdf-lib/fontkit'],
+        },
+      },
     },
   },
   server: { port: 3000 },
