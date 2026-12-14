@@ -1,7 +1,7 @@
 {
-  "version": "2.0.1",
-  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.0.1.zip",
-  "checksum": "1dd47028deb3eebe992c9af7684cf93b5a8c0bc8541af2064990b771114963bf",
+  "version": "2.1.0",
+  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.1.0.zip",
+  "checksum": "e2cb37bc4d7f371756f4992725d4f56d46ec9141121c9503558cf69f48b16ae7",
   "minNativeVersion": "2.0.0",
-  "notes": "Первый стабильный OTA-пакет учебной версии: библиотека, тренажёры, шпаргалки и настройки обновлений."
+  "notes": "Семинар, именные сертификаты и доступ, iOS PWA, фирменная заставка"
 }
