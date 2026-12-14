@@ -1,18 +1,93 @@
 import { useState } from 'react'
-import { Moon, RotateCcw, Sun } from 'lucide-react'
+import { CheckCircle2, CloudDownload, Moon, RefreshCw, RotateCcw, Sun } from 'lucide-react'
 import Modal from '../Modal'
 import { useLearning } from '../../learning/state'
+import { isNativeApp } from '../../native'
+import {
+  checkNativeUpdate,
+  downloadAndQueueNativeUpdate,
+  reloadNativeApp,
+  type OtaManifest,
+} from '../../learning/ota'
+
+type UpdateState =
+  | { status: 'idle' }
+  | { status: 'checking' }
+  | { status: 'current'; version: string }
+  | { status: 'available'; current: string; update: OtaManifest }
+  | { status: 'downloading'; update: OtaManifest }
+  | { status: 'ready'; version: string }
+  | { status: 'native-required'; required: string; remote: string }
+  | { status: 'error'; message: string }
+
+function updateError(error: unknown): string {
+  if (error instanceof DOMException && error.name === 'AbortError') return 'Канал обновлений не ответил за 15 секунд. Проверьте интернет и повторите.'
+  const message = error instanceof Error ? error.message : String(error)
+  return `Не удалось проверить обновление. ${message}`
+}
 
 export function LearningSettings({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { state, update, resetLearning } = useLearning()
   const [confirmReset, setConfirmReset] = useState(false)
+  const [updateState, setUpdateState] = useState<UpdateState>({ status: 'idle' })
+  const native = isNativeApp()
 
   function close() { setConfirmReset(false); onClose() }
 
-  return <Modal open={open} onClose={close} title="Настройки" description="Внешний вид и локальный учебный прогресс">
+  async function check() {
+    setUpdateState({ status: 'checking' })
+    try {
+      const result = await checkNativeUpdate()
+      if (result.status === 'update') setUpdateState({ status: 'available', current: result.current, update: result.update })
+      else if (result.status === 'current') setUpdateState({ status: 'current', version: result.current })
+      else setUpdateState({ status: 'native-required', required: result.required, remote: result.remote })
+    } catch (error) {
+      setUpdateState({ status: 'error', message: updateError(error) })
+    }
+  }
+
+  async function download(manifest: OtaManifest) {
+    setUpdateState({ status: 'downloading', update: manifest })
+    try {
+      const bundle = await downloadAndQueueNativeUpdate(manifest)
+      setUpdateState({ status: 'ready', version: bundle.version })
+    } catch (error) {
+      setUpdateState({ status: 'error', message: updateError(error) })
+    }
+  }
+
+  const checking = updateState.status === 'checking'
+
+  return <Modal open={open} onClose={close} title="Настройки" description="Внешний вид, обновления и локальный учебный прогресс">
     <div className="learning-settings">
       <section><span className="eyebrow">Тема интерфейса</span><div className="segmented-control compact"><button className={state.theme === 'dark' ? 'active' : ''} onClick={() => update({ theme: 'dark' })}><Moon size={17} /> Тёмное золото</button><button className={state.theme === 'light' ? 'active' : ''} onClick={() => update({ theme: 'light' })}><Sun size={17} /> Светлый перламутр</button></div></section>
-      <section className="settings-data-note"><h3>Данные обучения</h3><p>Пройденные материалы, закладки, результаты тренажёров и аттестации хранятся только на этом устройстве. Данные клиентов здесь не используются.</p></section>
+
+      <section className="settings-data-note settings-update">
+        <h3>Обновления приложения</h3>
+        <p>{native
+          ? 'После запуска Android-приложение само проверяет новые учебные материалы. Загруженная версия применяется при следующем открытии.'
+          : 'В браузере новая сборка загружается при обновлении страницы. Автономный OTA-канал работает в Android-приложении.'}</p>
+        {native && <div className="update-panel" aria-live="polite">
+          {(updateState.status === 'idle' || updateState.status === 'current' || updateState.status === 'error' || updateState.status === 'native-required' || checking) && <>
+            {updateState.status === 'current' && <p className="update-success"><CheckCircle2 size={17} /> Актуальная версия: {updateState.version}</p>}
+            {updateState.status === 'error' && <p className="update-error">{updateState.message}</p>}
+            {updateState.status === 'native-required' && <p className="update-error">Версия {updateState.remote} требует новый APK с нативной версией {updateState.required}. Несовместимый пакет не загружался.</p>}
+            <button className="outline-button" disabled={checking} onClick={check}><RefreshCw size={17} /> {checking ? 'Проверяем…' : updateState.status === 'idle' ? 'Проверить обновление' : 'Проверить ещё раз'}</button>
+          </>}
+          {updateState.status === 'available' && <>
+            <p><strong>Доступна версия {updateState.update.version}</strong><br />Сейчас установлена {updateState.current}.</p>
+            {updateState.update.notes && <p>{updateState.update.notes}</p>}
+            <button className="primary-button" onClick={() => download(updateState.update)}><CloudDownload size={17} /> Загрузить в фоне</button>
+          </>}
+          {updateState.status === 'downloading' && <p>Загружаем и проверяем версию {updateState.update.version}. Не закрывайте приложение.</p>}
+          {updateState.status === 'ready' && <>
+            <p className="update-success"><CheckCircle2 size={17} /> Версия {updateState.version} готова. Она откроется при следующем запуске.</p>
+            <button className="primary-button" onClick={() => void reloadNativeApp()}><RefreshCw size={17} /> Перезапустить сейчас</button>
+          </>}
+        </div>}
+      </section>
+
+      <section className="settings-data-note"><h3>Данные обучения</h3><p>Пройденные материалы, закладки, результаты тренажёров и аттестации хранятся только на этом устройстве. Обновление приложения не заменяет их. Данные клиентов здесь не используются.</p></section>
       <section className="settings-reset"><h3>Сбросить учебный прогресс</h3><p>Удалит пройденные материалы, закладки и результаты из новой учебной версии. Тема сохранится.</p>{!confirmReset ? <button className="outline-button" onClick={() => setConfirmReset(true)}><RotateCcw size={17} /> Начать заново</button> : <div className="reset-confirm"><p><strong>Точно сбросить?</strong> Это действие нельзя отменить.</p><div className="modal-actions"><button className="danger-button" onClick={() => { resetLearning(); setConfirmReset(false) }}>Да, сбросить</button><button className="outline-button" onClick={() => setConfirmReset(false)}>Отмена</button></div></div>}</section>
     </div>
   </Modal>

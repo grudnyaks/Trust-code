@@ -18,6 +18,7 @@ import './index.css'
 import App from './App.tsx'
 import AppErrorBoundary from './components/AppErrorBoundary.tsx'
 import { isNativeApp, registerNativeBackButton } from './native'
+import { startNativeOta } from './learning/ota'
 
 // Embedded mobile browsers can reserve part of the screen for their own chrome.
 // Keep dialogs inside the actually visible viewport, not the nominal device height.
@@ -34,8 +35,10 @@ window.addEventListener('resize', syncVisibleViewport)
 window.visualViewport?.addEventListener('resize', syncVisibleViewport)
 window.visualViewport?.addEventListener('scroll', syncVisibleViewport)
 
-if (isNativeApp()) registerNativeBackButton()
-else registerSW({ immediate: true })
+if (isNativeApp()) {
+  registerNativeBackButton()
+  startNativeOta()
+} else registerSW({ immediate: true })
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

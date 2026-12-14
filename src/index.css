@@ -2003,6 +2003,12 @@ button { touch-action: manipulation; }
 .learning-settings p { color: var(--text-soft); font-size: 12px; line-height: 1.65; }
 .learning-settings .segmented-control button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .settings-data-note, .settings-reset { padding-top: 22px; border-top: 1px solid var(--line-soft); }
+.settings-update .update-panel { display: grid; gap: 14px; margin-top: 16px; }
+.settings-update .update-panel p { margin: 0; }
+.settings-update .update-panel button { width: fit-content; min-height: 44px; }
+.settings-update .update-success { display: flex; align-items: flex-start; gap: 8px; color: var(--text-main); }
+.settings-update .update-success svg { flex: 0 0 auto; margin-top: 2px; color: var(--accent-gold); }
+.settings-update .update-error { color: var(--error); }
 .reset-confirm { padding: 14px; background: color-mix(in oklch, var(--error) 7%, transparent); border: 1px solid color-mix(in oklch, var(--error) 35%, transparent); }
 
 @media (min-width: 620px) {

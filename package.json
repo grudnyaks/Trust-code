@@ -1,7 +1,7 @@
 {
   "name": "trust-code-pwa",
   "private": true,
-  "version": "1.0.0-demo",
+  "version": "2.0.0-demo",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "sync:android": "npm run build && cap sync android",
-    "build:apk": "npm run sync:android && cd android && bash gradlew assembleDebug"
+    "build:apk": "npm run sync:android && cd android && bash gradlew assembleDebug",
+    "ota:pack": "npm run build && node scripts/package-ota.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",
@@ -18,6 +19,7 @@
     "@capacitor/core": "^7.6.11",
     "@capacitor/filesystem": "^7.1.9",
     "@capacitor/share": "^7.0.4",
+    "@capgo/capacitor-updater": "7.53.0",
     "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/golos-text": "^5.3.1",
     "@fontsource/manrope": "^5.3.2",
@@ -83,6 +85,7 @@
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
+    "fflate": "0.8.4",
     "globals": "^16.5.0",
     "kimi-plugin-inspect-react": "^1.0.3",
     "postcss": "^8.5.6",

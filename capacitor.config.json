@@ -8,5 +8,16 @@
   },
   "android": {
     "allowMixedContent": false
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "appReadyTimeout": 30000,
+      "responseTimeout": 20,
+      "autoDeleteFailed": true,
+      "resetWhenUpdate": true,
+      "keepUrlPathAfterReload": true,
+      "statsUrl": ""
+    }
   }
 }
