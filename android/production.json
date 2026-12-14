@@ -1,7 +1,7 @@
 {
-  "version": "2.1.0",
-  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.1.0.zip",
-  "checksum": "e2cb37bc4d7f371756f4992725d4f56d46ec9141121c9503558cf69f48b16ae7",
+  "version": "2.1.1",
+  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.1.1.zip",
+  "checksum": "1f7dae6f82a6a4f41a975e813224a218b62649b6dc068f5ebaead861bd8a85da",
   "minNativeVersion": "2.0.0",
-  "notes": "Семинар, именные сертификаты и доступ, iOS PWA, фирменная заставка"
+  "notes": "Два стиля сертификата, подпись тренера и готовое сообщение участнику без QR."
 }
