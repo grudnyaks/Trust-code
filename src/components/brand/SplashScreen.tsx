@@ -6,7 +6,7 @@ export const SPLASH_SESSION_KEY = 'trust-code-splash-v1'
 export function SplashScreen({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const timer = window.setTimeout(onDone, reduced ? 350 : 2250)
+    const timer = window.setTimeout(onDone, reduced ? 350 : 4250)
     return () => window.clearTimeout(timer)
   }, [onDone])
 
