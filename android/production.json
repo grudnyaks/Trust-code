@@ -1,7 +1,7 @@
 {
-  "version": "2.1.2",
-  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.1.2.zip",
-  "checksum": "30eb703c91aecd539bb51c2eaef198231e51da3b84ce5e6f24b4ecf6df4e8aa5",
+  "version": "2.1.3",
+  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.1.3.zip",
+  "checksum": "43a83321641f9c7da65735b9d40e1904e5fd445a6532628ea4bdf82ab39e8181",
   "minNativeVersion": "2.0.0",
-  "notes": "Заставка 4,25 секунды с синхронизированной сборкой логотипа."
+  "notes": "Расширенная учебная программа и светлый перламутр без полос."
 }
