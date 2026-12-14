@@ -54,7 +54,8 @@ venv/
 *.pem
 *.key
 
-# Generated mobile packages and OTA bundles
+# Generated mobile packages, OTA bundles and standalone generator
 *.apk
 *.aab
 ota-output/
+standalone-generator/

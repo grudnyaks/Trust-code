@@ -5,6 +5,7 @@ import golosFontUrl from './fonts/GolosText-Regular.ttf?url'
 import cormorantFontUrl from './fonts/CormorantGaramond-Medium.ttf?url'
 import signatureDarkInkUrl from './assets/signature-dark-ink.png?url'
 import signatureLightInkUrl from './assets/signature-light-ink.png?url'
+import emblemUrl from '../../public/icons/emblem.png?url'
 
 const PAGE_WIDTH = 841.89
 const PAGE_HEIGHT = 595.28
@@ -84,7 +85,7 @@ export async function createCertificatePdf({
   const [golosBytes, cormorantBytes, emblemBytes, signatureBytes] = await Promise.all([
     bytes(golosFontUrl),
     bytes(cormorantFontUrl),
-    bytes(`${import.meta.env.BASE_URL}icons/emblem.png`),
+    bytes(emblemUrl),
     bytes(signatureUrl),
   ])
   const [golos, cormorant, emblem, signature] = await Promise.all([
