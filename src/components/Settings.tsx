@@ -222,7 +222,7 @@ export default function Settings({ open, onClose }: { open: boolean; onClose: ()
             <span className="theme-preview theme-preview-dark" aria-hidden="true"><i /><i /><i /></span><span className="theme-copy"><strong><MoonStar size={18} strokeWidth={1.4} /> Ночное золото</strong><small>Глубокий чёрный, графит и металлическое золото</small></span><span className="theme-check" aria-hidden="true"><Check size={16} /></span>
           </button>
           <button type="button" role="radio" aria-checked={state.theme === 'light'} className={`theme-option ${state.theme === 'light' ? 'active' : ''}`} onClick={() => update({ theme: 'light' })}>
-            <span className="theme-preview theme-preview-light" aria-hidden="true"><i /><i /><i /></span><span className="theme-copy"><strong><SunMedium size={18} strokeWidth={1.4} /> Жемчужный свет</strong><small>Тёплый молочный фон, графит и бронза</small></span><span className="theme-check" aria-hidden="true"><Check size={16} /></span>
+            <span className="theme-preview theme-preview-light" aria-hidden="true"><i /><i /><i /></span><span className="theme-copy"><strong><SunMedium size={18} strokeWidth={1.4} /> Жемчужный свет</strong><small>Многослойный перламутр, графит и холодные переливы</small></span><span className="theme-check" aria-hidden="true"><Check size={16} /></span>
           </button>
         </div>
       </section>

@@ -2262,3 +2262,64 @@ body::after {
   body::before,
   body::after { display: none !important; }
 }
+
+
+/* 2.2.0 — readable learning UI and content-first mobile library */
+body { font-size: 16px; }
+.brand small, .learning-sidebar .brand small,
+.eyebrow, .section-label, .kicker,
+.learning-bottom-nav button,
+.learning-hero-index > span,
+.route-lesson-copy > span,
+.route-lesson-status small,
+.route-exam small,
+.practice-total > span,
+.practice-card-top, .practice-card-bottom,
+.practice-card-copy > i,
+.cheat-item summary small,
+.cheat-content blockquote > span,
+.article-meta,
+.dialogue-turn > span,
+.anti-example > span,
+.library-filter-row label > span,
+.access-gate-brand small,
+.ios-install-steps li > span { font-size: 12px; }
+.quiet-meta, .route-lesson-copy small,
+.library-material-copy > small,
+.library-group-heading p { font-size: 13px; }
+.route-exam p, .route-next p,
+.library-filter-row select,
+.library-results-meta,
+.library-results-meta .text-button,
+.bookmark-inline,
+.article-finish p { font-size: 14px; }
+.article-link-grid small, .access-gate-form > small { font-size: 13px; }
+.module-filter button, .bookmarks-filter { min-height: 44px; font-size: 12px; }
+.library-search button, .library-bookmark { width: 44px; height: 44px; }
+.material-tags i { font-size: 12px; }
+.learning-settings p { font-size: 14px; }
+.learning-settings .segmented-control button { font-size: 12px; }
+
+.library-filter-toggle { display: none; }
+.library-filter-panel { display: flex; }
+
+@media (max-width: 619px) {
+  .library-heading { gap: 12px; margin-bottom: 20px; padding: 8px 0 22px; }
+  .library-heading .editorial-number { display: none; }
+  .library-heading p { max-width: 52ch; font-size: 14px; line-height: 1.6; }
+  .library-controls { gap: 12px; margin-bottom: 10px; }
+  .module-filter { margin: 0 -16px; padding: 0 16px 6px; flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  .module-filter button { flex: 0 0 auto; }
+  .library-filter-toggle { display: inline-flex; min-height: 44px; padding: 9px 0; align-items: center; gap: 9px; justify-self: start; background: transparent; border: 0; color: var(--text-champagne); font-size: 14px; }
+  .library-filter-toggle svg:last-child { transition: transform 180ms ease-out; }
+  .library-filter-toggle svg.rotated { transform: rotate(180deg); }
+  .library-filter-panel { display: none; padding: 4px 0 8px; }
+  .library-filter-panel.open { display: flex; }
+  .library-results-meta { min-height: 44px; }
+  .library-results-meta .text-button { min-height: 44px; }
+  .library-group { margin-top: 22px; }
+}
+
+@media (max-width: 350px) {
+  .learning-bottom-nav button { font-size: 12px; }
+}

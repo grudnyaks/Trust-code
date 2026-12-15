@@ -101,7 +101,7 @@ export function LearningSettings({ open, onClose, license, onDeactivate }: Learn
         </div>}
       </section>
 
-      <section className="settings-data-note"><h3>Данные обучения</h3><p>Пройденные материалы, закладки, результаты тренажёров и аттестации хранятся только на этом устройстве. Обновление приложения и повторная проверка ключа не заменяют их. Данные клиентов здесь не используются.</p></section>
+      <section className="settings-data-note"><h3>Данные обучения</h3><p>Пройденные материалы, закладки, результаты тренажёров и итоговой самопроверки хранятся только на этом устройстве. Обновление приложения и повторная проверка ключа не заменяют их. Данные клиентов здесь не используются.</p></section>
       <section className="settings-reset"><h3>Сбросить учебный прогресс</h3><p>Удалит пройденные материалы, закладки и результаты из новой учебной версии. Тема и доступ сохранятся.</p>{!confirmReset ? <button className="outline-button" onClick={() => setConfirmReset(true)}><RotateCcw size={17} /> Начать заново</button> : <div className="reset-confirm"><p><strong>Точно сбросить?</strong> Это действие нельзя отменить.</p><div className="modal-actions"><button className="danger-button" onClick={() => { resetLearning(); setConfirmReset(false) }}>Да, сбросить</button><button className="outline-button" onClick={() => setConfirmReset(false)}>Отмена</button></div></div>}</section>
     </div>
   </Modal>

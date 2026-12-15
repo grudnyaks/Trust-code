@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import { Toaster } from 'sonner'
 import { ActivationScreen } from './access/ActivationScreen'
 import { LICENSE_STORAGE_KEY, verifyLicenseCode, type LicensePayload } from './access/license'
@@ -110,6 +110,10 @@ export default function App() {
     try { sessionStorage.setItem(SPLASH_SESSION_KEY, 'seen') } catch { /* Заставка всё равно закроется. */ }
     setShowSplash(false)
   }, [])
+
+  useLayoutEffect(() => {
+    if (access.status === 'active') window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [access.status])
 
   function activate(code: string, payload: LicensePayload) {
     try { localStorage.setItem(LICENSE_STORAGE_KEY, code) }

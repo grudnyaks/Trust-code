@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Bookmark, BookmarkCheck, CheckCircle2, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, CheckCircle2, ChevronDown, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
 import { getModule, libraryMaterials, modules, skillLabels } from '../learning/content'
 import { useLearning } from '../learning/state'
 import type { Level, ModuleId, Skill } from '../learning/types'
@@ -11,6 +11,7 @@ export function LearningLibrary({ onMaterial }: { onMaterial: (id: string) => vo
   const [skill, setSkill] = useState<'all' | Skill>('all')
   const [level, setLevel] = useState<'all' | Level>('all')
   const [bookmarksOnly, setBookmarksOnly] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
 
   const filtered = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase('ru')
@@ -26,16 +27,18 @@ export function LearningLibrary({ onMaterial }: { onMaterial: (id: string) => vo
 
   const grouped = modules.filter(module => module.id !== 'foundation').map(module => ({ module, items: filtered.filter(material => material.moduleId === module.id) })).filter(group => group.items.length > 0)
   const hasFilters = query || moduleId !== 'all' || skill !== 'all' || level !== 'all' || bookmarksOnly
+  const advancedFilterCount = Number(skill !== 'all') + Number(level !== 'all') + Number(bookmarksOnly)
 
   function reset() { setQuery(''); setModuleId('all'); setSkill('all'); setLevel('all'); setBookmarksOnly(false) }
 
   return <div className="page learning-page page-enter">
-    <header className="editorial-heading"><span className="editorial-number">02</span><div><span className="eyebrow">Самообучение в своём порядке</span><h1>Библиотека</h1><p>{libraryMaterials.length} подробных материала. Каждый содержит принцип, шаги, диалог, антипример, ошибки, практику, проверку, шпаргалку и связанный тренажёр.</p></div></header>
+    <header className="editorial-heading library-heading"><span className="editorial-number">02</span><div><span className="eyebrow">Самообучение в своём порядке</span><h1>Библиотека</h1><p>{libraryMaterials.length} материалов для углубления: принципы, диалоги, практика, проверка и шпаргалки.</p></div></header>
 
     <section className="library-controls" aria-label="Поиск и фильтры">
-      <label className="library-search"><Search size={19} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Найти тему, ситуацию или формулировку" aria-label="Поиск по библиотеке" />{query && <button onClick={() => setQuery('')} aria-label="Очистить поиск"><X size={17} /></button>}</label>
+      <label className="library-search"><Search size={19} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Найти тему или ситуацию" aria-label="Поиск по библиотеке" />{query && <button onClick={() => setQuery('')} aria-label="Очистить поиск"><X size={17} /></button>}</label>
       <div className="module-filter" aria-label="Фильтр по теме"><button className={moduleId === 'all' ? 'active' : ''} onClick={() => setModuleId('all')}>Все темы</button>{modules.filter(module => module.id !== 'foundation').map(module => <button key={module.id} className={moduleId === module.id ? 'active' : ''} onClick={() => setModuleId(module.id)}>{module.shortTitle}</button>)}</div>
-      <div className="library-filter-row"><SlidersHorizontal size={18} /><label><span>Навык</span><select value={skill} onChange={event => setSkill(event.target.value as 'all' | Skill)}><option value="all">Все навыки</option>{Object.entries(skillLabels).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label><label><span>Уровень</span><select value={level} onChange={event => setLevel(event.target.value as 'all' | Level)}><option value="all">Любой</option><option value="Базовый">Базовый</option><option value="Практика">Практика</option><option value="Продвинутый">Продвинутый</option></select></label><button className={`bookmarks-filter ${bookmarksOnly ? 'active' : ''}`} onClick={() => setBookmarksOnly(!bookmarksOnly)}><Bookmark size={17} /> Закладки <span>{state.bookmarks.length}</span></button></div>
+      <button className="library-filter-toggle" aria-expanded={filtersOpen} aria-controls="library-advanced-filters" onClick={() => setFiltersOpen(value => !value)}><SlidersHorizontal size={18} /><span>Фильтры{advancedFilterCount ? ` · ${advancedFilterCount}` : ''}</span><ChevronDown size={17} className={filtersOpen ? 'rotated' : ''} /></button>
+      <div id="library-advanced-filters" className={`library-filter-row library-filter-panel ${filtersOpen ? 'open' : ''}`}><label><span>Навык</span><select value={skill} onChange={event => setSkill(event.target.value as 'all' | Skill)}><option value="all">Все навыки</option>{Object.entries(skillLabels).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select></label><label><span>Уровень</span><select value={level} onChange={event => setLevel(event.target.value as 'all' | Level)}><option value="all">Любой</option><option value="Базовый">Базовый</option><option value="Практика">Практика</option><option value="Продвинутый">Продвинутый</option></select></label><button className={`bookmarks-filter ${bookmarksOnly ? 'active' : ''}`} onClick={() => setBookmarksOnly(!bookmarksOnly)}><Bookmark size={17} /> Закладки <span>{state.bookmarks.length}</span></button></div>
     </section>
 
     <div className="library-results-meta"><span>Найдено: {filtered.length}</span>{hasFilters && <button className="text-button" onClick={reset}>Сбросить фильтры</button>}</div>

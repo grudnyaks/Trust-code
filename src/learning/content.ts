@@ -1,6 +1,7 @@
 import { examCases, lessons, trainers as legacyTrainers } from '../data'
 import type { Trainer } from '../types'
 import type { CheatSheet, LearningMaterial, LearningModule, MaterialStep, Skill } from './types'
+import { withCorrectAnswerAt } from './choices'
 import {
   boundaryMaterials,
   consultationMaterials,
@@ -790,7 +791,7 @@ const additionalTrainers: Trainer[] = [
   },
 ]
 
-export const allMaterials: LearningMaterial[] = [
+const sourceMaterials: LearningMaterial[] = [
   ...foundationMaterials,
   ...modelMaterials,
   ...clientMaterials,
@@ -801,9 +802,19 @@ export const allMaterials: LearningMaterial[] = [
   ...boundaryMaterials,
 ]
 
+export const allMaterials: LearningMaterial[] = sourceMaterials.map((material, index) => ({
+  ...material,
+  quiz: withCorrectAnswerAt(material.quiz, index),
+}))
+
 export const libraryMaterials = allMaterials.filter(material => material.moduleId !== 'foundation')
-export const trainers: Trainer[] = [...legacyTrainers, ...additionalTrainers, ...expansionTrainers]
-export const assessmentCases = [...examCases, ...expansionExamCases]
+const sourceTrainers: Trainer[] = [...legacyTrainers, ...additionalTrainers, ...expansionTrainers]
+export const trainers: Trainer[] = sourceTrainers.map((trainer, trainerIndex) => ({
+  ...trainer,
+  steps: trainer.steps.map((step, stepIndex) => withCorrectAnswerAt(step, trainerIndex + stepIndex)),
+}))
+const sourceAssessmentCases = [...examCases, ...expansionExamCases]
+export const assessmentCases = sourceAssessmentCases.map((item, index) => withCorrectAnswerAt(item, index))
 
 export const cheatSheets: CheatSheet[] = allMaterials.map(material => ({
   id: material.cheatId,
