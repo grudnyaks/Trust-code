@@ -3,9 +3,11 @@ import { Toaster } from 'sonner'
 import { ActivationScreen } from './access/ActivationScreen'
 import { LICENSE_STORAGE_KEY, verifyLicenseCode, type LicensePayload } from './access/license'
 import { BrandMark } from './components/brand/BrandMark'
-import { SPLASH_SESSION_KEY, SplashScreen } from './components/brand/SplashScreen'
+import { SplashScreen } from './components/brand/SplashScreen'
+import { markSplashSeenToday, shouldShowSplashToday } from './components/brand/splash'
 import { BranchingTrainerView } from './components/learning/BranchingTrainerView'
 import { ExamView } from './components/learning/ExamView'
+import { FirstRunGuide, ONBOARDING_STORAGE_KEY } from './components/learning/FirstRunGuide'
 import { LearningSettings } from './components/learning/LearningSettings'
 import { MaterialView } from './components/learning/MaterialView'
 import { MethodologyView } from './components/learning/MethodologyView'
@@ -43,6 +45,10 @@ function Application({ license, onDeactivate }: ApplicationProps) {
   const [examOpen, setExamOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [methodologyOpen, setMethodologyOpen] = useState(false)
+  const [onboardingOpen, setOnboardingOpen] = useState(() => {
+    try { return localStorage.getItem(ONBOARDING_STORAGE_KEY) !== 'seen' }
+    catch { return true }
+  })
   const material = getMaterial(materialId)
   const trainer = trainers.find(item => item.id === trainerId)
   const branching = branchingScenarios.find(item => item.id === branchingId)
@@ -65,8 +71,18 @@ function Application({ license, onDeactivate }: ApplicationProps) {
     navigate('cheats')
     window.setTimeout(() => {
       const element = document.getElementById(id) as HTMLDetailsElement | null
-      if (element) { element.open = true; element.scrollIntoView({ block: 'center', behavior: 'smooth' }) }
+      if (element) {
+        element.open = true
+        const group = element.closest('details.cheat-group') as HTMLDetailsElement | null
+        if (group) group.open = true
+        element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      }
     }, 100)
+  }
+
+  function closeOnboarding() {
+    try { localStorage.setItem(ONBOARDING_STORAGE_KEY, 'seen') } catch { /* Подсказку всё равно можно закрыть. */ }
+    setOnboardingOpen(false)
   }
 
   return <>
@@ -82,7 +98,8 @@ function Application({ license, onDeactivate }: ApplicationProps) {
     {todayOpen && <TodayView onClose={() => setTodayOpen(false)} />}
     {methodologyOpen && <MethodologyView onClose={() => setMethodologyOpen(false)} onMaterial={id => { setMethodologyOpen(false); setMaterialId(id) }} />}
     <ExamView open={examOpen} onClose={() => setExamOpen(false)} />
-    <LearningSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} license={license} onDeactivate={onDeactivate} />
+    <LearningSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} license={license} onDeactivate={onDeactivate} onGuide={() => { setSettingsOpen(false); setOnboardingOpen(true) }} />
+    <FirstRunGuide key={onboardingOpen ? 'guide-open' : 'guide-closed'} open={onboardingOpen} onClose={closeOnboarding} onToday={() => { closeOnboarding(); setTodayOpen(true) }} />
     <Toaster position="top-center" theme={state.theme} toastOptions={{ className: 'app-toast' }} />
   </>
 }
@@ -100,8 +117,7 @@ function storedLicense(): string | null {
 export default function App() {
   const [access, setAccess] = useState<AccessState>(() => storedLicense() ? { status: 'checking' } : { status: 'locked' })
   const [showSplash, setShowSplash] = useState(() => {
-    try { return sessionStorage.getItem(SPLASH_SESSION_KEY) !== 'seen' }
-    catch { return true }
+    return shouldShowSplashToday()
   })
 
   useEffect(() => {
@@ -118,7 +134,7 @@ export default function App() {
   }, [])
 
   const closeSplash = useCallback(() => {
-    try { sessionStorage.setItem(SPLASH_SESSION_KEY, 'seen') } catch { /* Заставка всё равно закроется. */ }
+    markSplashSeenToday()
     setShowSplash(false)
   }, [])
 

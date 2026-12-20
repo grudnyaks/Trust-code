@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { CheckCircle2, CloudDownload, Download, KeyRound, LogOut, Moon, RefreshCw, RotateCcw, Sun, Upload } from 'lucide-react'
+import { CheckCircle2, CircleHelp, CloudDownload, Download, KeyRound, LogOut, Moon, RefreshCw, RotateCcw, Sun, Upload } from 'lucide-react'
 import { toast } from 'sonner'
 import Modal from '../Modal'
 import { IosInstall } from '../brand/IosInstall'
@@ -35,9 +35,10 @@ interface LearningSettingsProps {
   onClose: () => void
   license: LicensePayload
   onDeactivate: () => void
+  onGuide: () => void
 }
 
-export function LearningSettings({ open, onClose, license, onDeactivate }: LearningSettingsProps) {
+export function LearningSettings({ open, onClose, license, onDeactivate, onGuide }: LearningSettingsProps) {
   const { state, update, resetLearning } = useLearning()
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmExit, setConfirmExit] = useState(false)
@@ -105,6 +106,8 @@ export function LearningSettings({ open, onClose, license, onDeactivate }: Learn
       {!native && <IosInstall />}
 
       <section><span className="eyebrow">Тема интерфейса</span><div className="segmented-control compact"><button className={state.theme === 'dark' ? 'active' : ''} onClick={() => update({ theme: 'dark' })}><Moon size={17} /> Тёмное золото</button><button className={state.theme === 'light' ? 'active' : ''} onClick={() => update({ theme: 'light' })}><Sun size={17} /> Светлый перламутр</button></div></section>
+
+      <section className="settings-guide"><span className="eyebrow">Быстрый старт</span><button className="outline-button" onClick={onGuide}><CircleHelp size={18} /> Показать подсказки</button><p>Три коротких экрана о ежедневной практике, раскрывающихся блоках и тренажёре.</p></section>
 
       <section className="settings-data-note settings-update">
         <h3>Обновления приложения</h3>

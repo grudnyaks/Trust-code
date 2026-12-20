@@ -1,8 +1,6 @@
 import { useEffect } from 'react'
 import { BrandMark } from './BrandMark'
 
-export const SPLASH_SESSION_KEY = 'trust-code-splash-v1'
-
 export function SplashScreen({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches

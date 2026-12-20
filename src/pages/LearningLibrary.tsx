@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bookmark, BookmarkCheck, BookOpenText, CheckCircle2, ChevronDown, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Disclosure } from '../components/learning/Disclosure'
 import { getModule, libraryMaterials, modules, skillLabels } from '../learning/content'
 import { useLearning } from '../learning/state'
 import type { Level, ModuleId, Skill } from '../learning/types'
@@ -45,9 +46,9 @@ export function LearningLibrary({ onMaterial, onMethodology }: { onMaterial: (id
 
     <div className="library-results-meta"><span>Найдено: {filtered.length}</span>{hasFilters && <button className="text-button" onClick={reset}>Сбросить фильтры</button>}</div>
 
-    {grouped.length ? <div className="library-groups">{grouped.map(({ module, items }) => <section className="library-group" key={module.id}>
-      <div className="library-group-heading"><span>{module.index}</span><div><h2>{module.title}</h2><p>{module.description}</p></div><small>{items.length}</small></div>
-      <div className="library-index-list">{items.map(material => {
+    {grouped.length ? <div className="library-groups">{grouped.map(({ module, items }, groupIndex) => <Disclosure className="library-group" key={`${Boolean(hasFilters)}-${module.id}`} initialOpen={groupIndex === 0} forceOpen={Boolean(hasFilters)}>
+      <summary className="library-group-heading"><span>{module.index}</span><div><h2>{module.title}</h2><p>{module.description}</p></div><small>{items.length}</small><ChevronDown size={20} /></summary>
+      <div className="library-group-content"><div className="library-index-list">{items.map(material => {
         const bookmarked = state.bookmarks.includes(material.id)
         const complete = state.completed.includes(material.id)
         return <article className="library-material" key={material.id}>
@@ -59,7 +60,7 @@ export function LearningLibrary({ onMaterial, onMethodology }: { onMaterial: (id
           <button className={`library-bookmark ${bookmarked ? 'active' : ''}`} onClick={() => toggleBookmark(material.id)} aria-label={bookmarked ? `Убрать «${material.title}» из закладок` : `Добавить «${material.title}» в закладки`}>{bookmarked ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}</button>
           <span className="sr-only">{getModule(material.moduleId).title}</span>
         </article>
-      })}</div>
-    </section>)}</div> : <div className="empty-state"><Search size={30} /><h2>Ничего не найдено</h2><p>Попробуйте короче сформулировать запрос или убрать часть фильтров.</p><button className="outline-button" onClick={reset}>Показать всё</button></div>}
+      })}</div></div>
+    </Disclosure>)}</div> : <div className="empty-state"><Search size={30} /><h2>Ничего не найдено</h2><p>Попробуйте короче сформулировать запрос или убрать часть фильтров.</p><button className="outline-button" onClick={reset}>Показать всё</button></div>}
   </div>
 }

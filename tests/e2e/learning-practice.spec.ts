@@ -4,7 +4,10 @@ import { expect, test } from '@playwright/test'
 const license = process.env.TRUST_CODE_TEST_LICENSE?.trim()
 
 async function activate(page: import('@playwright/test').Page) {
-  await page.addInitScript(() => sessionStorage.setItem('trust-code-splash-v1', 'seen'))
+  await page.addInitScript(() => {
+    sessionStorage.setItem('trust-code-splash-v1', 'seen')
+    localStorage.setItem('trust-code-onboarding-v1', 'seen')
+  })
   await page.goto('/')
   await page.getByLabel('Индивидуальный ключ доступа').fill(license!)
   await page.getByRole('button', { name: 'Открыть библиотеку' }).click()

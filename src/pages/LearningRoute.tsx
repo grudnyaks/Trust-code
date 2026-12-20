@@ -1,4 +1,4 @@
-import { ArrowRight, Award, CalendarCheck2, CheckCircle2, ChevronRight, LibraryBig, RotateCcw, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Award, CalendarCheck2, CheckCircle2, ChevronDown, ChevronRight, LibraryBig, RotateCcw, ShieldCheck } from 'lucide-react'
 import { assessmentCases, foundationMaterials, libraryMaterials } from '../learning/content'
 import { dateKey, dueChoiceTasks } from '../learning/review'
 import { useLearning } from '../learning/state'
@@ -46,8 +46,8 @@ export function LearningRoute({ onMaterial, onExam, onLibrary, onToday }: Learni
       <button className="primary-button" onClick={onToday}>{todayDone ? 'Пройти ещё раз' : 'Начать практику'} <ArrowRight size={18} /></button>
     </section>
 
-    <section className="route-content">
-      <div className="section-heading"><div><span className="eyebrow">Базовая последовательность</span><h2>Шесть уроков</h2></div><span className="quiet-meta">34 минуты · с практикой</span></div>
+    <details className="route-content route-disclosure">
+      <summary className="section-heading"><div><span className="eyebrow">Базовая последовательность</span><h2>Шесть уроков</h2></div><span className="disclosure-heading-end"><span className="quiet-meta">34 минуты · с практикой</span><ChevronDown size={20} /></span></summary>
       <div className="route-lesson-list">{foundationMaterials.map(material => {
         const complete = state.completed.includes(material.id)
         return <button className="route-lesson" key={material.id} onClick={() => open(material.id)}>
@@ -56,7 +56,7 @@ export function LearningRoute({ onMaterial, onExam, onLibrary, onToday }: Learni
           <span className="route-lesson-status">{complete ? <><CheckCircle2 size={19} /><small>Пройдено</small></> : <ChevronRight size={20} />}</span>
         </button>
       })}</div>
-    </section>
+    </details>
 
     <SkillMap />
 
