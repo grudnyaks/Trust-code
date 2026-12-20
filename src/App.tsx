@@ -8,6 +8,7 @@ import { BranchingTrainerView } from './components/learning/BranchingTrainerView
 import { ExamView } from './components/learning/ExamView'
 import { LearningSettings } from './components/learning/LearningSettings'
 import { MaterialView } from './components/learning/MaterialView'
+import { MethodologyView } from './components/learning/MethodologyView'
 import { TrainerView } from './components/learning/TrainerView'
 import { TodayView } from './components/learning/TodayView'
 import { getMaterial, trainers } from './learning/content'
@@ -41,6 +42,7 @@ function Application({ license, onDeactivate }: ApplicationProps) {
   const [todayOpen, setTodayOpen] = useState(false)
   const [examOpen, setExamOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [methodologyOpen, setMethodologyOpen] = useState(false)
   const material = getMaterial(materialId)
   const trainer = trainers.find(item => item.id === trainerId)
   const branching = branchingScenarios.find(item => item.id === branchingId)
@@ -70,7 +72,7 @@ function Application({ license, onDeactivate }: ApplicationProps) {
   return <>
     <LearningLayout page={page} onPage={navigate} onSettings={() => setSettingsOpen(true)}>
       {page === 'route' && <LearningRoute onMaterial={setMaterialId} onExam={() => setExamOpen(true)} onLibrary={() => navigate('library')} onToday={() => setTodayOpen(true)} />}
-      {page === 'library' && <LearningLibrary onMaterial={setMaterialId} />}
+      {page === 'library' && <LearningLibrary onMaterial={setMaterialId} onMethodology={() => setMethodologyOpen(true)} />}
       {page === 'practice' && <LearningPractice onTrainer={setTrainerId} onBranching={setBranchingId} onMaterial={setMaterialId} />}
       {page === 'cheats' && <LearningCheats onMaterial={setMaterialId} />}
     </LearningLayout>
@@ -78,6 +80,7 @@ function Application({ license, onDeactivate }: ApplicationProps) {
     {trainer && <TrainerView key={trainer.id} trainer={trainer} onClose={() => setTrainerId(undefined)} />}
     {branching && <BranchingTrainerView key={branching.id} scenario={branching} onClose={() => setBranchingId(undefined)} />}
     {todayOpen && <TodayView onClose={() => setTodayOpen(false)} />}
+    {methodologyOpen && <MethodologyView onClose={() => setMethodologyOpen(false)} onMaterial={id => { setMethodologyOpen(false); setMaterialId(id) }} />}
     <ExamView open={examOpen} onClose={() => setExamOpen(false)} />
     <LearningSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} license={license} onDeactivate={onDeactivate} />
     <Toaster position="top-center" theme={state.theme} toastOptions={{ className: 'app-toast' }} />

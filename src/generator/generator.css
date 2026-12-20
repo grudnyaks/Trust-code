@@ -66,3 +66,82 @@
 @media (min-width:960px) { .generator-grid { grid-template-columns: minmax(0,.85fr) minmax(430px,1.15fr); gap: 6vw; padding-top: 58px; } .generator-intro { position: sticky; top: 32px; align-self: start; } }
 @media (max-width:520px) { .generator-private-badge { max-width: 112px; } .generator-brand small { max-width: 150px; } .generator-panel { padding: 20px 17px; } .generator-actions > button { width: 100%; } }
 @media (max-width:380px) { .certificate-style-options { grid-template-columns: 1fr; } }
+
+
+/* Trainer-only methodology: separate from participant application */
+.trainer-methodology { margin-top: 38px; background: var(--surface-raised); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-soft); }
+.trainer-methodology > summary { display: grid; grid-template-columns: auto minmax(0,1fr) auto; min-height: 104px; padding: 24px; align-items: center; gap: 15px; color: var(--accent-gold); cursor: pointer; list-style: none; }
+.trainer-methodology > summary::-webkit-details-marker { display: none; }
+.trainer-methodology > summary strong, .trainer-methodology > summary small { display: block; }
+.trainer-methodology > summary strong { color: var(--text-main); font-family: 'Cormorant Garamond',serif; font-size: 29px; font-weight: 500; }
+.trainer-methodology > summary small { margin-top: 5px; color: var(--text-soft); font-size: 12px; }
+.trainer-methodology > summary > svg:last-child { transition: transform .18s ease; }
+.trainer-methodology[open] > summary > svg:last-child { transform: rotate(180deg); }
+.trainer-methodology-body { padding: 0 24px 28px; border-top: 1px solid var(--line-soft); }
+.trainer-methodology-note { display: flex; padding: 18px 0; align-items: flex-start; gap: 10px; color: var(--accent-gold); }
+.trainer-methodology-note svg { flex: 0 0 auto; margin-top: 2px; }
+.trainer-methodology-note p { margin: 0; color: var(--text-soft); font-size: 12px; line-height: 1.6; }
+.trainer-methodology-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.trainer-methodology-actions nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.trainer-methodology-actions nav button { min-height: 44px; padding: 8px 13px; background: transparent; border: 1px solid var(--line-soft); color: var(--text-soft); font-size: 12px; }
+.trainer-methodology-actions nav button.active { background: var(--surface-selected); border-color: var(--accent-gold); color: var(--text-main); }
+.trainer-tab-panel { padding-top: 30px; }
+.trainer-tab-panel > h2 { margin: 8px 0 12px; font-family: 'Cormorant Garamond',serif; font-size: 37px; font-weight: 500; }
+.trainer-tab-panel > p { max-width: 75ch; color: var(--text-soft); font-size: 13px; line-height: 1.7; }
+.trainer-scenario-list, .trainer-guide-list, .trainer-methodology .trainer-criteria { margin-top: 24px; border-top: 1px solid var(--line-strong); }
+.trainer-scenario, .trainer-guide-list > details, .trainer-methodology .trainer-criteria > details { border-bottom: 1px solid var(--line-soft); scroll-margin-top: 24px; }
+.trainer-scenario > summary { display: grid; grid-template-columns: 30px minmax(0,1fr) auto auto; padding: 19px 0; align-items: start; gap: 11px; cursor: pointer; list-style: none; }
+.trainer-scenario > summary::-webkit-details-marker, .trainer-guide-list summary::-webkit-details-marker, .trainer-methodology .trainer-criteria summary::-webkit-details-marker { display: none; }
+.trainer-scenario > summary > span { color: var(--accent-gold); font-family: 'Cormorant Garamond',serif; font-size: 23px; }
+.trainer-scenario summary strong, .trainer-methodology .trainer-criteria summary strong { display: block; font-family: 'Cormorant Garamond',serif; font-size: 23px; font-weight: 600; line-height: 1.2; }
+.trainer-scenario summary small, .trainer-methodology .trainer-criteria summary small { display: block; margin-top: 5px; color: var(--text-soft); font-size: 12px; line-height: 1.55; }
+.trainer-scenario summary > i { padding-top: 4px; color: var(--accent-gold); font-size: 11px; font-style: normal; white-space: nowrap; }
+.trainer-scenario summary > svg, .trainer-guide-list summary > svg, .trainer-methodology .trainer-criteria summary > svg { margin-top: 4px; color: var(--accent-gold); transition: transform .18s ease; }
+.trainer-scenario[open] summary > svg, .trainer-guide-list details[open] summary > svg, .trainer-methodology .trainer-criteria details[open] summary > svg { transform: rotate(180deg); }
+.trainer-scenario > dl { margin: 0; padding: 0 0 20px 41px; }
+.trainer-scenario > dl > div { padding: 13px 0; border-top: 1px dotted var(--line-strong); }
+.trainer-scenario dt { margin-bottom: 5px; color: var(--accent-gold); font-size: 11px; text-transform: uppercase; }
+.trainer-scenario dd { margin: 0; color: var(--text-soft); font-size: 13px; line-height: 1.7; }
+.trainer-completion { margin-top: 24px; }
+.trainer-guide-list > details > summary, .trainer-methodology .trainer-criteria > details > summary { display: flex; min-height: 62px; padding: 16px 0; align-items: flex-start; justify-content: space-between; gap: 14px; cursor: pointer; list-style: none; }
+.trainer-guide-list > details > summary strong { font-size: 14px; font-weight: 500; }
+.trainer-guide-list > details > div { padding: 0 0 20px; }
+.trainer-guide-list p, .trainer-guide-list li, .trainer-critical li, .trainer-rules li { color: var(--text-soft); font-size: 13px; line-height: 1.7; }
+.trainer-guide-list ul, .trainer-critical ul { display: grid; gap: 8px; padding-left: 20px; }
+.trainer-guide-list li::marker { color: var(--accent-gold); }
+.trainer-methodology .trainer-scale { display: grid; margin: 24px 0; border: 0; border-top: 1px solid var(--line-strong); }
+.trainer-methodology .trainer-scale > div { display: grid; grid-template-columns: 28px minmax(0,1fr); padding: 17px 0; gap: 4px 10px; border: 0; border-bottom: 1px solid var(--line-soft); }
+.trainer-methodology .trainer-scale span { grid-row: span 2; color: var(--accent-gold); font-family: 'Cormorant Garamond',serif; font-size: 27px; }
+.trainer-methodology .trainer-scale strong { font-size: 13px; }
+.trainer-methodology .trainer-scale p { margin: 0; color: var(--text-soft); font-size: 12px; line-height: 1.55; }
+.trainer-criterion-levels { display: grid; padding-bottom: 20px; }
+.trainer-criterion-levels > div { display: grid; grid-template-columns: 26px minmax(0,1fr); padding: 12px 0; gap: 10px; border-top: 1px dotted var(--line-strong); }
+.trainer-criterion-levels span { color: var(--accent-gold); font-family: 'Cormorant Garamond',serif; font-size: 22px; }
+.trainer-criterion-levels p { margin: 2px 0 0; color: var(--text-soft); font-size: 13px; line-height: 1.65; }
+.trainer-critical, .trainer-rules { padding: 24px 0; border-top: 1px solid var(--line-soft); }
+.trainer-critical h3 { display: flex; align-items: center; gap: 8px; color: var(--error); font-size: 16px; }
+.trainer-critical li::marker { color: var(--error); }
+.trainer-rules h3 { font-size: 16px; }
+.trainer-rules ol { display: grid; gap: 9px; padding-left: 21px; }
+.trainer-rules li::marker { color: var(--accent-gold); }
+@media (min-width:700px) {
+  .trainer-methodology .trainer-scale { grid-template-columns: repeat(3,minmax(0,1fr)); border-left: 1px solid var(--line-soft); }
+  .trainer-methodology .trainer-scale > div { padding: 17px; border-right: 1px solid var(--line-soft); }
+  .trainer-criterion-levels { grid-template-columns: repeat(3,minmax(0,1fr)); border-left: 1px solid var(--line-soft); }
+  .trainer-criterion-levels > div { grid-template-columns: 1fr; padding: 15px; border-right: 1px solid var(--line-soft); }
+}
+@media (max-width:620px) {
+  .trainer-methodology > summary { padding: 20px 17px; }
+  .trainer-methodology-body { padding: 0 17px 22px; }
+  .trainer-methodology-actions { align-items: stretch; flex-direction: column; }
+  .trainer-methodology-actions nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .trainer-methodology-actions nav button { padding: 7px 5px; }
+  .trainer-methodology-actions > button { width: 100%; }
+  .trainer-scenario > summary { grid-template-columns: 26px minmax(0,1fr) auto; }
+  .trainer-scenario > summary > svg { display: none; }
+  .trainer-scenario > dl { padding-left: 0; }
+}
+@media (max-width:390px) {
+  .trainer-scenario > summary { grid-template-columns: 24px minmax(0,1fr); }
+  .trainer-scenario > summary > i { grid-column: 2; }
+}

@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
 
 const license = process.env.TRUST_CODE_TEST_LICENSE?.trim()
@@ -68,4 +69,74 @@ test('version two learning state migrates without losing completed lessons', asy
   expect(migrated.schemaVersion).toBe(3)
   expect(migrated.completed).toContain('l01')
   expect(migrated.bookmarks).toContain('l02')
+})
+
+
+test('participant methodology keeps trainer tools out of lessons and downloads', async ({ page }, testInfo) => {
+  test.skip(!license, 'Для полного сценария нужен TRUST_CODE_TEST_LICENSE; ключ не хранится в репозитории')
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await activate(page)
+
+  await page.getByRole('button', { name: 'Библиотека', exact: true }).click()
+  await page.locator('.methodology-entry').click()
+  await expect(page.locator('.methodology-view')).toBeVisible()
+  await expect(page.locator('.methodology-review-note')).toContainText('Независимое методическое рецензирование пока не проводилось')
+
+  await page.getByRole('button', { name: 'Источники', exact: true }).click()
+  await expect(page.locator('.methodology-source')).toHaveCount(8)
+  await page.locator('.methodology-source').first().locator('summary').click()
+  await expect(page.locator('.methodology-source').first()).toContainText('Что не переносится')
+  await page.locator('.methodology-source').first().locator('.methodology-material-links button').first().click()
+  await expect(page.locator('.learning-article')).toContainText('Calgary–Cambridge')
+  await page.getByRole('button', { name: 'Закрыть', exact: true }).click()
+
+  await page.locator('.methodology-entry').click()
+  await expect(page.getByRole('button', { name: 'Оценка', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Программа', exact: true }).click()
+  await expect(page.locator('.seminar-block')).toHaveCount(8)
+  await expect(page.locator('.methodology-view')).not.toContainText('Действия тренера')
+  await expect(page.locator('.methodology-view')).not.toContainText('Методичка тренера')
+  await page.getByRole('button', { name: 'Тетрадь', exact: true }).click()
+  await expect(page.locator('.workbook-exercise')).toHaveCount(6)
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Скачать материалы', exact: true }).click()
+  const download = await downloadPromise
+  const handoutPath = testInfo.outputPath('participant-methodology.html')
+  await download.saveAs(handoutPath)
+  const handout = await readFile(handoutPath, 'utf8')
+  expect(handout).toContain('Рабочая тетрадь участника')
+  expect(handout).not.toContain('Критерии наблюдения тренера')
+  expect(handout).not.toContain('Критические нарушения')
+  expect(handout).not.toContain('<script')
+  expect(errors).toEqual([])
+})
+
+test('trainer scenario, rubric and full handout live only in the trainer tool', async ({ page }, testInfo) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.goto('/generator.html')
+  await expect(page.locator('.generator-page')).toBeVisible()
+  await expect(page.locator('.learning-shell')).toHaveCount(0)
+  await page.locator('.trainer-methodology > summary').click()
+  await expect(page.locator('.trainer-scenario')).toHaveCount(8)
+  await expect(page.locator('.trainer-methodology-note')).toContainText('не входят в приложение')
+  await page.getByRole('button', { name: 'Методичка', exact: true }).click()
+  await expect(page.locator('.trainer-guide-list > details')).toHaveCount(6)
+  await page.getByRole('button', { name: 'Наблюдение', exact: true }).click()
+  await expect(page.locator('.trainer-criteria > details')).toHaveCount(8)
+  await expect(page.locator('.trainer-critical')).toContainText('Критические нарушения')
+
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Скачать тренерский пакет', exact: true }).click()
+  const download = await downloadPromise
+  const handoutPath = testInfo.outputPath('trainer-methodology.html')
+  await download.saveAs(handoutPath)
+  const handout = await readFile(handoutPath, 'utf8')
+  expect(handout).toContain('Подробный сценарий тренера')
+  expect(handout).toContain('Критерии наблюдения тренера')
+  expect(handout).toContain('Рабочая тетрадь участника')
+  expect(handout).not.toContain('TC1.')
+  expect(errors).toEqual([])
 })

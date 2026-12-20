@@ -3,6 +3,7 @@ import { CheckCircle2, Copy, Download, FileKey2, FileText, KeyRound, LockKeyhole
 import { BrandMark } from '../components/brand/BrandMark'
 import { issueLicense, LICENSE_PUBLIC_KEY_HEX, publicKeyFromSecret, type LicensePayload } from '../access/license'
 import { createCertificatePdf, type CertificateStyle } from './certificate'
+import { TrainerMethodology } from './TrainerMethodology'
 
 const TRAINER_NAME = 'Сергей Грудняк'
 
@@ -162,6 +163,7 @@ export function GeneratorApp() {
         {result && <section className="generator-panel generator-result" aria-live="polite"><span className="eyebrow">Готово</span><h2>{result.payload.n}</h2><p className="generator-result-id">{result.payload.c} · {result.style === 'dark' ? 'тёмный сертификат' : 'светлый сертификат'}{result.test ? ' · ТЕСТОВЫЙ ОБРАЗЕЦ' : ''}</p><label className="generator-message-label">Готовое сообщение участнику<textarea className="generator-message" readOnly value={recipientMessage(result)} aria-label="Готовое сообщение участнику с полным ключом" onFocus={event => event.target.select()} /></label><div className="generator-actions"><button className="primary-button" onClick={() => saveBlob(Uint8Array.from(result.pdf).buffer, 'application/pdf', `Сертификат — ${fileName(result.payload.n)}.pdf`)}><Download size={17} /> Скачать PDF ещё раз</button><button className="outline-button" onClick={downloadMessage}><Download size={17} /> Скачать сообщение .txt</button><button className="outline-button" onClick={() => void copyMessage()}><Copy size={17} /> {copied ? 'Сообщение скопировано' : 'Копировать сообщение'}</button></div><p className="generator-note">PDF скачан автоматически. Отправьте его вместе с этим сообщением лично участнику. Сообщение содержит полный ключ — не публикуйте его в общих чатах и не включайте в скриншоты.</p></section>}
       </div>
     </div>
+    <TrainerMethodology />
     <footer className="generator-footer">Сертификат подтверждает прохождение авторского семинара, но не профессиональную квалификацию. Офлайн-подпись защищает от подделки и общего мастер-пароля, однако не может технически погасить ключ на первом устройстве и запретить его передачу. Для одноразовой серверной активации и отзыва уже выданных ключей потребуется отдельный онлайн-сервис.</footer>
   </div></main>
 }

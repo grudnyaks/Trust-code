@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
-import { Bookmark, BookmarkCheck, CheckCircle2, ChevronDown, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, BookOpenText, CheckCircle2, ChevronDown, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
 import { getModule, libraryMaterials, modules, skillLabels } from '../learning/content'
 import { useLearning } from '../learning/state'
 import type { Level, ModuleId, Skill } from '../learning/types'
 
-export function LearningLibrary({ onMaterial }: { onMaterial: (id: string) => void }) {
+export function LearningLibrary({ onMaterial, onMethodology }: { onMaterial: (id: string) => void; onMethodology: () => void }) {
   const { state, toggleBookmark } = useLearning()
   const [query, setQuery] = useState('')
   const [moduleId, setModuleId] = useState<'all' | ModuleId>('all')
@@ -33,6 +33,8 @@ export function LearningLibrary({ onMaterial }: { onMaterial: (id: string) => vo
 
   return <div className="page learning-page page-enter">
     <header className="editorial-heading library-heading"><span className="editorial-number">02</span><div><span className="eyebrow">Самообучение в своём порядке</span><h1>Библиотека</h1><p>{libraryMaterials.length} материалов для углубления: принципы, диалоги, практика, проверка и шпаргалки.</p></div></header>
+
+    <button className="methodology-entry" onClick={onMethodology}><BookOpenText size={27} strokeWidth={1.25} /><span><span className="eyebrow">Методика и семинар · редакция 1.0</span><strong>От источника — к практике</strong><small>Восемь моделей, программа семинара и рабочая тетрадь участника.</small></span><ChevronRight size={21} /></button>
 
     <section className="library-controls" aria-label="Поиск и фильтры">
       <label className="library-search"><Search size={19} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Найти тему или ситуацию" aria-label="Поиск по библиотеке" />{query && <button onClick={() => setQuery('')} aria-label="Очистить поиск"><X size={17} /></button>}</label>
