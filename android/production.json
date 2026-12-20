@@ -1,7 +1,7 @@
 {
-  "version": "2.3.0",
-  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.3.0.zip",
-  "checksum": "ba383397ab5f00f9ffec5897557b7a3c6f2d377827fc8872b9bbe818fab8b114",
+  "version": "2.4.0",
+  "url": "https://raw.githubusercontent.com/grudnyaks/Trust-code/ota/android/bundles/2.4.0.zip",
+  "checksum": "5acc4228b062b5c96256d4db2a209b5fd8687ae8d6f424a782725cfb95a68616",
   "minNativeVersion": "2.0.0",
-  "notes": "Ежедневная практика, формулировки, повторения и новые диалоги."
+  "notes": "Методика семинара: материалы участника отделены от инструментов тренера."
 }
