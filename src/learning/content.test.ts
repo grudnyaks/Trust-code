@@ -11,10 +11,10 @@ function positions(correct: number[]) {
 
 describe('learning catalogue integrity', () => {
   it('contains the complete connected programme', () => {
-    expect(allMaterials).toHaveLength(56)
-    expect(libraryMaterials).toHaveLength(50)
+    expect(allMaterials).toHaveLength(62)
+    expect(libraryMaterials).toHaveLength(56)
     expect(trainers).toHaveLength(20)
-    expect(cheatSheets).toHaveLength(56)
+    expect(cheatSheets).toHaveLength(62)
     expect(assessmentCases).toHaveLength(8)
     expect(unique(allMaterials.map(item => item.id))).toBe(true)
     expect(unique(trainers.map(item => item.id))).toBe(true)
@@ -26,14 +26,14 @@ describe('learning catalogue integrity', () => {
     const trainerIds = new Set(trainers.map(item => item.id))
     for (const material of allMaterials) {
       expect(cheatIds.has(material.cheatId)).toBe(true)
-      expect(material.trainerId && trainerIds.has(material.trainerId)).toBe(true)
+      expect(!material.trainerId || trainerIds.has(material.trainerId)).toBe(true)
       expect(material.practice.trim().length).toBeGreaterThan(20)
       expect(material.quiz.options[material.quiz.correct]).toBeTruthy()
     }
   })
 
   it('balances correct answers instead of placing them second everywhere', () => {
-    expect(positions(allMaterials.map(item => item.quiz.correct))).toEqual({ 0: 19, 1: 19, 2: 18, 3: 0 })
+    expect(positions(allMaterials.map(item => item.quiz.correct))).toEqual({ 0: 21, 1: 21, 2: 20, 3: 0 })
     expect(positions(assessmentCases.map(item => item.correct))).toEqual({ 0: 2, 1: 3, 2: 2, 3: 1 })
     const trainerPositions = positions(trainers.flatMap(item => item.steps.map(step => step.correct)))
     expect(trainerPositions[0]).toBeGreaterThan(0)

@@ -1,8 +1,10 @@
-import { useState } from 'react'
-import { CheckCircle2, CloudDownload, KeyRound, LogOut, Moon, RefreshCw, RotateCcw, Sun } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { CheckCircle2, CloudDownload, Download, KeyRound, LogOut, Moon, RefreshCw, RotateCcw, Sun, Upload } from 'lucide-react'
+import { toast } from 'sonner'
 import Modal from '../Modal'
 import { IosInstall } from '../brand/IosInstall'
 import { useLearning } from '../../learning/state'
+import { downloadLearningBackup, readLearningBackup } from '../../learning/backup'
 import { isNativeApp } from '../../native'
 import type { LicensePayload } from '../../access/license'
 import {
@@ -40,6 +42,8 @@ export function LearningSettings({ open, onClose, license, onDeactivate }: Learn
   const [confirmReset, setConfirmReset] = useState(false)
   const [confirmExit, setConfirmExit] = useState(false)
   const [updateState, setUpdateState] = useState<UpdateState>({ status: 'idle' })
+  const [backupBusy, setBackupBusy] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
   const native = isNativeApp()
 
   function close() { setConfirmReset(false); setConfirmExit(false); onClose() }
@@ -63,6 +67,32 @@ export function LearningSettings({ open, onClose, license, onDeactivate }: Learn
       setUpdateState({ status: 'ready', version: bundle.version })
     } catch (error) {
       setUpdateState({ status: 'error', message: updateError(error) })
+    }
+  }
+
+  async function exportProgress() {
+    setBackupBusy(true)
+    try {
+      const result = await downloadLearningBackup(state)
+      toast.success(result === 'shared' ? 'Файл прогресса готов к отправке' : 'Резервная копия скачана')
+    } catch (error) {
+      if ((error as Error).name !== 'AbortError') toast.error(error instanceof Error ? error.message : 'Не удалось экспортировать прогресс')
+    } finally { setBackupBusy(false) }
+  }
+
+  async function importProgress(file: File | undefined) {
+    if (!file) return
+    setBackupBusy(true)
+    try {
+      const imported = await readLearningBackup(file)
+      update(() => imported)
+      toast.success('Прогресс, формулировки и расписание повторений перенесены')
+      close()
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Не удалось импортировать прогресс')
+    } finally {
+      setBackupBusy(false)
+      if (fileInput.current) fileInput.current.value = ''
     }
   }
 
@@ -101,8 +131,8 @@ export function LearningSettings({ open, onClose, license, onDeactivate }: Learn
         </div>}
       </section>
 
-      <section className="settings-data-note"><h3>Данные обучения</h3><p>Пройденные материалы, закладки, результаты тренажёров и итоговой самопроверки хранятся только на этом устройстве. Обновление приложения и повторная проверка ключа не заменяют их. Данные клиентов здесь не используются.</p></section>
-      <section className="settings-reset"><h3>Сбросить учебный прогресс</h3><p>Удалит пройденные материалы, закладки и результаты из новой учебной версии. Тема и доступ сохранятся.</p>{!confirmReset ? <button className="outline-button" onClick={() => setConfirmReset(true)}><RotateCcw size={17} /> Начать заново</button> : <div className="reset-confirm"><p><strong>Точно сбросить?</strong> Это действие нельзя отменить.</p><div className="modal-actions"><button className="danger-button" onClick={() => { resetLearning(); setConfirmReset(false) }}>Да, сбросить</button><button className="outline-button" onClick={() => setConfirmReset(false)}>Отмена</button></div></div>}</section>
+      <section className="settings-data-note settings-backup"><h3>Данные обучения и перенос</h3><p>Материалы, формулировки, самооценки, ошибки и расписание хранятся только на этом устройстве. Автоматической синхронизации нет: перед сменой устройства или очисткой браузера сохраните файл. Данные клиентов здесь не используются.</p><div className="settings-backup-actions"><button className="outline-button" disabled={backupBusy} onClick={() => void exportProgress()}><Download size={17} /> Экспорт прогресса</button><button className="outline-button" disabled={backupBusy} onClick={() => fileInput.current?.click()}><Upload size={17} /> Импорт файла</button><input ref={fileInput} className="sr-only" type="file" accept="application/json,.json" aria-label="Выбрать резервную копию прогресса" onChange={event => void importProgress(event.target.files?.[0])} /></div></section>
+      <section className="settings-reset"><h3>Сбросить учебный прогресс</h3><p>Удалит материалы, формулировки, самооценки, закладки, ошибки и расписание повторений. Тема и доступ сохранятся.</p>{!confirmReset ? <button className="outline-button" onClick={() => setConfirmReset(true)}><RotateCcw size={17} /> Начать заново</button> : <div className="reset-confirm"><p><strong>Точно сбросить?</strong> Это действие нельзя отменить.</p><div className="modal-actions"><button className="danger-button" onClick={() => { resetLearning(); setConfirmReset(false) }}>Да, сбросить</button><button className="outline-button" onClick={() => setConfirmReset(false)}>Отмена</button></div></div>}</section>
     </div>
   </Modal>
 }

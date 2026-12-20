@@ -2,6 +2,7 @@ import { examCases, lessons, trainers as legacyTrainers } from '../data'
 import type { Trainer } from '../types'
 import type { CheatSheet, LearningMaterial, LearningModule, MaterialStep, Skill } from './types'
 import { withCorrectAnswerAt } from './choices'
+import { deepeningMaterials } from './practice-content'
 import {
   boundaryMaterials,
   consultationMaterials,
@@ -800,6 +801,7 @@ const sourceMaterials: LearningMaterial[] = [
   ...consultationMaterials,
   ...supportMaterials,
   ...boundaryMaterials,
+  ...deepeningMaterials,
 ]
 
 export const allMaterials: LearningMaterial[] = sourceMaterials.map((material, index) => ({

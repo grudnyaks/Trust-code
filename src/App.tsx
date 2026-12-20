@@ -4,11 +4,14 @@ import { ActivationScreen } from './access/ActivationScreen'
 import { LICENSE_STORAGE_KEY, verifyLicenseCode, type LicensePayload } from './access/license'
 import { BrandMark } from './components/brand/BrandMark'
 import { SPLASH_SESSION_KEY, SplashScreen } from './components/brand/SplashScreen'
+import { BranchingTrainerView } from './components/learning/BranchingTrainerView'
 import { ExamView } from './components/learning/ExamView'
 import { LearningSettings } from './components/learning/LearningSettings'
 import { MaterialView } from './components/learning/MaterialView'
 import { TrainerView } from './components/learning/TrainerView'
+import { TodayView } from './components/learning/TodayView'
 import { getMaterial, trainers } from './learning/content'
+import { branchingScenarios } from './learning/practice-content'
 import { LearningLayout } from './learning/LearningLayout'
 import { LearningProvider, useLearning } from './learning/state'
 import type { LearningPage } from './learning/types'
@@ -34,10 +37,13 @@ function Application({ license, onDeactivate }: ApplicationProps) {
   const [page, setPage] = useState<LearningPage>(currentPage)
   const [materialId, setMaterialId] = useState<string>()
   const [trainerId, setTrainerId] = useState<string>()
+  const [branchingId, setBranchingId] = useState<string>()
+  const [todayOpen, setTodayOpen] = useState(false)
   const [examOpen, setExamOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const material = getMaterial(materialId)
   const trainer = trainers.find(item => item.id === trainerId)
+  const branching = branchingScenarios.find(item => item.id === branchingId)
 
   useEffect(() => {
     if (window.location.hash !== `#/${currentPage()}`) window.history.replaceState(null, '', '#/route')
@@ -63,13 +69,15 @@ function Application({ license, onDeactivate }: ApplicationProps) {
 
   return <>
     <LearningLayout page={page} onPage={navigate} onSettings={() => setSettingsOpen(true)}>
-      {page === 'route' && <LearningRoute onMaterial={setMaterialId} onExam={() => setExamOpen(true)} onLibrary={() => navigate('library')} />}
+      {page === 'route' && <LearningRoute onMaterial={setMaterialId} onExam={() => setExamOpen(true)} onLibrary={() => navigate('library')} onToday={() => setTodayOpen(true)} />}
       {page === 'library' && <LearningLibrary onMaterial={setMaterialId} />}
-      {page === 'practice' && <LearningPractice onTrainer={setTrainerId} />}
+      {page === 'practice' && <LearningPractice onTrainer={setTrainerId} onBranching={setBranchingId} onMaterial={setMaterialId} />}
       {page === 'cheats' && <LearningCheats onMaterial={setMaterialId} />}
     </LearningLayout>
-    {material && <MaterialView key={material.id} material={material} onClose={() => setMaterialId(undefined)} onTrainer={id => { setMaterialId(undefined); navigate('practice'); setTrainerId(id) }} onCheat={openCheat} />}
+    {material && <MaterialView key={material.id} material={material} onClose={() => setMaterialId(undefined)} onTrainer={id => { setMaterialId(undefined); navigate('practice'); setTrainerId(id) }} onBranching={id => { setMaterialId(undefined); navigate('practice'); setBranchingId(id) }} onCheat={openCheat} />}
     {trainer && <TrainerView key={trainer.id} trainer={trainer} onClose={() => setTrainerId(undefined)} />}
+    {branching && <BranchingTrainerView key={branching.id} scenario={branching} onClose={() => setBranchingId(undefined)} />}
+    {todayOpen && <TodayView onClose={() => setTodayOpen(false)} />}
     <ExamView open={examOpen} onClose={() => setExamOpen(false)} />
     <LearningSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} license={license} onDeactivate={onDeactivate} />
     <Toaster position="top-center" theme={state.theme} toastOptions={{ className: 'app-toast' }} />

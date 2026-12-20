@@ -1,14 +1,48 @@
-import { ArrowRight, Award, MessagesSquare } from 'lucide-react'
-import { trainers } from '../learning/content'
+import { ArrowRight, Award, BookOpenText, GitBranch, MessagesSquare, NotebookPen } from 'lucide-react'
+import { getMaterial, trainers } from '../learning/content'
+import { branchingScenarios } from '../learning/practice-content'
 import { useLearning } from '../learning/state'
 
-export function LearningPractice({ onTrainer }: { onTrainer: (id: string) => void }) {
+interface LearningPracticeProps {
+  onTrainer: (id: string) => void
+  onBranching: (id: string) => void
+  onMaterial: (id: string) => void
+}
+
+export function LearningPractice({ onTrainer, onBranching, onMaterial }: LearningPracticeProps) {
   const { state } = useLearning()
   const passed = Object.values(state.trainerBest).filter(score => score === 100).length
+  const reflections = [...state.reflections].reverse()
 
   return <div className="page learning-page page-enter">
-    <header className="editorial-heading"><span className="editorial-number">03</span><div><span className="eyebrow">Решение в моменте диалога</span><h1>Тренажёр</h1><p>{trainers.length} вымышленных ситуаций. Выбирайте ответ, читайте разбор и проходите снова. Покупка не является обязательным успешным исходом.</p></div><div className="practice-total"><strong>{passed}<small> / {trainers.length}</small></strong><span>безошибочно</span></div></header>
-    <div className="practice-principle"><MessagesSquare size={22} /><p><strong>Задача не «угадать скрипт».</strong> Замечайте, какой ответ возвращает человеку ясность, достоинство и право выбора.</p></div>
+    <header className="editorial-heading"><span className="editorial-number">03</span><div><span className="eyebrow">Решение в моменте диалога</span><h1>Тренажёр</h1><p>{trainers.length + branchingScenarios.length} вымышленных ситуаций: короткие разборы и диалоги с развилками. Покупка не является обязательным успешным исходом.</p></div><div className="practice-total"><strong>{passed}<small> / {trainers.length}</small></strong><span>коротких безошибочно</span></div></header>
+    <div className="practice-principle"><MessagesSquare size={22} /><p><strong>Задача не «угадать скрипт».</strong> Замечайте, к чему приводит ваш ответ и возвращает ли он человеку ясность, достоинство и право выбора.</p></div>
+
+    <section className="branching-section">
+      <div className="section-heading"><div><span className="eyebrow">Не одна линия, а последствия решений</span><h2>Диалоги с развилками</h2></div><GitBranch size={28} strokeWidth={1.2} /></div>
+      <div className="branching-grid">{branchingScenarios.map((scenario, index) => {
+        const best = state.branchingBest[scenario.id]
+        return <button className="branching-card" key={scenario.id} onClick={() => onBranching(scenario.id)}>
+          <span className="branching-card-top"><i>0{index + 1}</i><span>{best !== undefined ? `Лучший путь: ${best}%` : `${Object.keys(scenario.nodes).length} узла решения`}</span></span>
+          <strong>{scenario.title}</strong><p>{scenario.description}</p><small>{scenario.persona}</small>
+          <span className="branching-card-action">Выбрать реплику <ArrowRight size={17} /></span>
+        </button>
+      })}</div>
+    </section>
+
+    <section className="reflection-journal">
+      <div className="section-heading"><div><span className="eyebrow">Собственные слова вместо угадывания</span><h2>Дневник формулировок</h2></div><span className="quiet-meta">{reflections.length} сохранено</span></div>
+      {reflections.length ? <div className="reflection-list">{reflections.slice(0, 4).map(entry => {
+        const material = getMaterial(entry.materialId)
+        if (!material) return null
+        const score = entry.scores?.reduce((sum, value) => sum + value, 0)
+        return <button key={entry.id} onClick={() => onMaterial(material.id)}>
+          <NotebookPen size={20} /><span><strong>{material.title}</strong><p>{entry.answer}</p><small>{new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(new Date(entry.updatedAt))} · {score !== undefined ? `самооценка ${score}/6` : 'черновик без самооценки'}</small></span><ArrowRight size={17} />
+        </button>
+      })}</div> : <button className="reflection-empty" onClick={() => onMaterial('l01')}><BookOpenText size={22} /><span><strong>Начните с первой формулировки</strong><p>Откройте практическое задание урока, напишите ответ и отметьте три критерия. Здесь появится история ваших формулировок.</p></span><ArrowRight size={17} /></button>}
+    </section>
+
+    <section className="classic-trainers"><div className="section-heading"><div><span className="eyebrow">Быстрая проверка решения</span><h2>Короткие разборы</h2></div><span className="quiet-meta">{trainers.length} ситуаций</span></div></section>
     <section className="practice-index">{trainers.map((trainer, index) => {
       const best = state.trainerBest[trainer.id]
       return <button className="practice-card" key={trainer.id} onClick={() => onTrainer(trainer.id)}>

@@ -26,6 +26,7 @@ export interface MaterialQuiz {
   options: string[]
   correct: number
   explanation: string
+  feedback?: string[]
 }
 
 export interface LearningMaterial {
@@ -49,6 +50,7 @@ export interface LearningMaterial {
   quiz: MaterialQuiz
   cheatId: string
   trainerId?: string
+  branchingId?: string
 }
 
 export interface CheatSheet {
@@ -65,16 +67,88 @@ export interface ExamAttempt {
   score: number
 }
 
+export interface ReflectionEntry {
+  id: string
+  materialId: string
+  answer: string
+  scores: [number, number, number] | null
+  createdAt: string
+  updatedAt: string
+  source: 'material' | 'today'
+}
+
+export interface ReviewRecord {
+  due: string
+  stage: number
+  interval: number
+  attempts: number
+  correct: number
+  lastResult?: 'correct' | 'wrong'
+  updatedAt: string
+}
+
+export interface MistakeRecord {
+  count: number
+  lastAt: string
+}
+
+export interface DailySession {
+  date: string
+  completedAt: string
+  correct: number
+  total: number
+  reflectionId?: string
+}
+
 export interface LearningState {
-  schemaVersion: 2
+  schemaVersion: 3
   theme: 'dark' | 'light'
   completed: string[]
   bookmarks: string[]
   lastMaterialId?: string
   trainerBest: Record<string, number>
+  branchingBest: Record<string, number>
+  reflections: ReflectionEntry[]
+  reviews: Record<string, ReviewRecord>
+  mistakes: Record<string, MistakeRecord>
+  daily: {
+    streak: number
+    lastCompletedDate?: string
+    history: DailySession[]
+  }
   exam: {
     best: number
     passed: boolean
     attempts: ExamAttempt[]
   }
+}
+
+export interface BranchingOption {
+  text: string
+  feedback: string
+  quality: 0 | 1 | 2
+  next: string
+}
+
+export interface BranchingNode {
+  id: string
+  client: string
+  prompt: string
+  options: BranchingOption[]
+}
+
+export interface BranchingOutcome {
+  title: string
+  text: string
+}
+
+export interface BranchingScenario {
+  id: string
+  title: string
+  description: string
+  persona: string
+  skills: Skill[]
+  start: string
+  nodes: Record<string, BranchingNode>
+  outcomes: Record<string, BranchingOutcome>
 }

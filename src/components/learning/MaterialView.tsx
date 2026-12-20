@@ -3,24 +3,32 @@ import { ArrowRight, Bookmark, BookmarkCheck, Check, CheckCircle2, MessagesSquar
 import { toast } from 'sonner'
 import Modal from '../Modal'
 import { getModule, skillLabels } from '../../learning/content'
+import { materialReviewTask, latestReflection, recordReviewResult } from '../../learning/review'
 import { useLearning } from '../../learning/state'
 import type { LearningMaterial } from '../../learning/types'
+import { ReflectionPractice } from './ReflectionPractice'
 
 interface MaterialViewProps {
   material: LearningMaterial
   onClose: () => void
   onTrainer: (id: string) => void
+  onBranching: (id: string) => void
   onCheat: (id: string) => void
 }
 
-export function MaterialView({ material, onClose, onTrainer, onCheat }: MaterialViewProps) {
+export function MaterialView({ material, onClose, onTrainer, onBranching, onCheat }: MaterialViewProps) {
   const { state, update, toggleBookmark } = useLearning()
   const [selected, setSelected] = useState<number>()
-  const [practiced, setPracticed] = useState(false)
   const complete = state.completed.includes(material.id)
+  const practiced = Boolean(latestReflection(state, material.id)?.scores)
   const bookmarked = state.bookmarks.includes(material.id)
   const module = getModule(material.moduleId)
   const answeredCorrectly = selected === material.quiz.correct
+
+  function selectQuiz(index: number) {
+    setSelected(index)
+    update(current => recordReviewResult(current, materialReviewTask(material), index === material.quiz.correct))
+  }
 
   function finish() {
     update(current => ({
@@ -53,13 +61,13 @@ export function MaterialView({ material, onClose, onTrainer, onCheat }: Material
 
       <section className="article-block"><span className="article-section-number">06</span><div className="article-block-content"><h3>Типичные ошибки</h3><ul className="mistake-list">{material.mistakes.map(mistake => <li key={mistake}>{mistake}</li>)}</ul></div></section>
 
-      <section className="article-practice"><span className="eyebrow">07 · Практическое задание</span><h3>Примените на вымышленной ситуации</h3><p>{material.practice}</p><label className="check-row"><input type="checkbox" checked={practiced || complete} onChange={event => setPracticed(event.target.checked)} disabled={complete} /><span>Я сформулировал(а) ответ и разобрал(а), почему он сохраняет выбор клиента</span></label></section>
+      <section className="article-practice"><span className="eyebrow">07 · Практическое задание</span><h3>Сформулируйте ответ своими словами</h3><p>{material.practice}</p><ReflectionPractice material={material} /></section>
 
-      <section className="article-quiz"><span className="eyebrow">08 · Проверка понимания</span><h3>{material.quiz.question}</h3><div className="answer-list">{material.quiz.options.map((option, index) => <button key={option} className={`answer-option ${selected === index ? 'selected' : ''} ${selected !== undefined && index === material.quiz.correct ? 'correct' : ''} ${selected === index && index !== material.quiz.correct ? 'incorrect' : ''}`} onClick={() => setSelected(index)} disabled={answeredCorrectly || complete}><span>{String.fromCharCode(1040 + index)}</span>{option}</button>)}</div>{selected !== undefined && <div className={`answer-feedback ${answeredCorrectly ? 'success' : ''}`}>{answeredCorrectly ? <CheckCircle2 size={20} /> : <XCircle size={20} />}<p>{material.quiz.explanation}{!answeredCorrectly && ' Попробуйте другой ответ.'}</p></div>}</section>
+      <section className="article-quiz"><span className="eyebrow">08 · Проверка понимания</span><h3>{material.quiz.question}</h3><div className="answer-list">{material.quiz.options.map((option, index) => <button key={option} className={`answer-option ${selected === index ? 'selected' : ''} ${selected !== undefined && index === material.quiz.correct ? 'correct' : ''} ${selected === index && index !== material.quiz.correct ? 'incorrect' : ''}`} onClick={() => selectQuiz(index)} disabled={answeredCorrectly || complete}><span>{String.fromCharCode(1040 + index)}</span>{option}</button>)}</div>{selected !== undefined && <div className={`answer-feedback ${answeredCorrectly ? 'success' : ''}`}>{answeredCorrectly ? <CheckCircle2 size={20} /> : <XCircle size={20} />}<p>{material.quiz.feedback?.[selected] ?? material.quiz.explanation}{!answeredCorrectly && ' Попробуйте другой ответ.'}</p></div>}</section>
 
-      <section className="article-links"><span className="eyebrow">09–10 · Закрепление</span><div className="article-link-grid"><button onClick={() => onCheat(material.cheatId)}><NotebookText size={19} /><span><strong>Открыть шпаргалку</strong><small>Короткие опоры и рабочая фраза</small></span><ArrowRight size={17} /></button>{material.trainerId && <button onClick={() => onTrainer(material.trainerId!)}><MessagesSquare size={19} /><span><strong>Перейти к тренажёру</strong><small>Отработать решение в диалоге</small></span><ArrowRight size={17} /></button>}</div></section>
+      <section className="article-links"><span className="eyebrow">09–10 · Закрепление</span><div className="article-link-grid"><button onClick={() => onCheat(material.cheatId)}><NotebookText size={19} /><span><strong>Открыть шпаргалку</strong><small>Короткие опоры и рабочая фраза</small></span><ArrowRight size={17} /></button>{material.trainerId && <button onClick={() => onTrainer(material.trainerId!)}><MessagesSquare size={19} /><span><strong>Перейти к тренажёру</strong><small>Отработать решение в диалоге</small></span><ArrowRight size={17} /></button>}{material.branchingId && <button onClick={() => onBranching(material.branchingId!)}><MessagesSquare size={19} /><span><strong>Развилки в диалоге</strong><small>Посмотреть, к чему приводят разные ответы</small></span><ArrowRight size={17} /></button>}</div></section>
 
-      <div className="article-finish"><p>{complete ? 'Материал уже в пройденных. Повторение не ухудшает прогресс.' : 'Завершение доступно после практики и верного ответа.'}</p><button className="primary-button" disabled={!complete && (!practiced || !answeredCorrectly)} onClick={finish}>{complete ? 'Завершить повторение' : 'Отметить пройденным'} <Check size={18} /></button></div>
+      <div className="article-finish"><p>{complete ? 'Материал уже в пройденных. Повторение не ухудшает прогресс.' : 'Для завершения сохраните формулировку, пройдите самооценку и выберите верный ответ.'}</p><button className="primary-button" disabled={!complete && (!practiced || !answeredCorrectly)} onClick={finish}>{complete ? 'Завершить повторение' : 'Отметить пройденным'} <Check size={18} /></button></div>
     </article>
   </Modal>
 }

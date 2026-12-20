@@ -1,20 +1,33 @@
-import { ArrowRight, Award, CheckCircle2, ChevronRight, LibraryBig, RotateCcw, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Award, CalendarCheck2, CheckCircle2, ChevronRight, LibraryBig, RotateCcw, ShieldCheck } from 'lucide-react'
 import { assessmentCases, foundationMaterials, libraryMaterials } from '../learning/content'
+import { dateKey, dueChoiceTasks } from '../learning/review'
 import { useLearning } from '../learning/state'
+import { SkillMap } from '../components/learning/SkillMap'
+
+function plural(value: number, one: string, few: string, many: string) {
+  const lastTwo = value % 100
+  if (lastTwo >= 11 && lastTwo <= 14) return many
+  const last = value % 10
+  return last === 1 ? one : last >= 2 && last <= 4 ? few : many
+}
 
 interface LearningRouteProps {
   onMaterial: (id: string) => void
   onExam: () => void
   onLibrary: () => void
+  onToday: () => void
 }
 
-export function LearningRoute({ onMaterial, onExam, onLibrary }: LearningRouteProps) {
+export function LearningRoute({ onMaterial, onExam, onLibrary, onToday }: LearningRouteProps) {
   const { state, update } = useLearning()
   const completed = foundationMaterials.filter(material => state.completed.includes(material.id)).length
   const progress = Math.round(completed / foundationMaterials.length * 100)
   const next = foundationMaterials.find(material => !state.completed.includes(material.id)) ?? foundationMaterials[0]
   const remembered = state.lastMaterialId ? foundationMaterials.find(material => material.id === state.lastMaterialId) : undefined
   const current = remembered ?? next
+  const dueCount = dueChoiceTasks(state).length
+  const mistakeCount = Object.keys(state.mistakes).length
+  const todayDone = state.daily.lastCompletedDate === dateKey()
 
   function open(id: string) {
     update(value => ({ ...value, lastMaterialId: id }))
@@ -27,6 +40,12 @@ export function LearningRoute({ onMaterial, onExam, onLibrary }: LearningRoutePr
       <div className="learning-hero-index"><span>01 / Маршрут</span><strong>{String(progress).padStart(2, '0')}<small>%</small></strong><p>{completed} из {foundationMaterials.length} уроков</p><div className="linear-progress" aria-label={`Пройдено ${progress}%`}><span style={{ width: `${progress}%` }} /></div><blockquote>Снимаем блоки специалиста, а не «ломаем сопротивление» клиента.</blockquote></div>
     </header>
 
+    <section className="today-panel">
+      <div className="today-panel-title"><CalendarCheck2 size={28} strokeWidth={1.25} /><div><span className="eyebrow">Короткая практика · 5 минут</span><h2>{todayDone ? 'Сегодня уже есть результат.' : 'Сегодня: три шага для уверенности.'}</h2></div></div>
+      <div className="today-panel-copy"><p>{dueCount ? `В очереди ${dueCount} ${plural(dueCount, 'повторение', 'повторения', 'повторений')}${mistakeCount ? `, включая ${mistakeCount} ${plural(mistakeCount, 'ошибку', 'ошибки', 'ошибок')}` : ''}. Сначала разберём самое нужное, затем запишем вашу формулировку.` : 'Два вопроса и один ответ своими словами. Без гонки за баллами: ошибки просто возвращаются в следующие короткие сессии.'}</p><small>Серия: {state.daily.streak} · сохранено формулировок: {state.reflections.length}</small></div>
+      <button className="primary-button" onClick={onToday}>{todayDone ? 'Пройти ещё раз' : 'Начать практику'} <ArrowRight size={18} /></button>
+    </section>
+
     <section className="route-content">
       <div className="section-heading"><div><span className="eyebrow">Базовая последовательность</span><h2>Шесть уроков</h2></div><span className="quiet-meta">34 минуты · с практикой</span></div>
       <div className="route-lesson-list">{foundationMaterials.map(material => {
@@ -38,6 +57,8 @@ export function LearningRoute({ onMaterial, onExam, onLibrary }: LearningRoutePr
         </button>
       })}</div>
     </section>
+
+    <SkillMap />
 
     <section className="route-exam">
       <div><span className="eyebrow">Проверка после маршрута</span><h2>Итоговая самопроверка</h2><p>{assessmentCases.length} практических ситуаций. Ориентир — 80%. Попытки можно повторять, пояснения открываются после результата. Результат хранится на устройстве и не заменяет проверку тренером.</p>{state.exam.attempts.length > 0 && <small>Лучший результат: {state.exam.best}% · попыток: {state.exam.attempts.length}</small>}</div>
